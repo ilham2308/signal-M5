@@ -80,7 +80,7 @@ function goChart(){
     theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',
     enable_publishing:false,hide_top_toolbar:true,hide_side_toolbar:true,
     allow_symbol_change:false,save_image:false,container_id:'tv',
-    studies:['MAExp@tv-basicstudies'],
+    studies:[{id:'MAExp@tv-basicstudies',inputs:{length:20}}],
     studies_overrides:{
       'moving average exponential.length':20,
       'moving average exponential.plot.color':'#2962ff',
@@ -115,3 +115,4 @@ var s=D.createElement('sc'+'ript');s.src=H+'s3.'+TV+'/tv.js';s.onload=function()
 </script>
 </body>
 </html>
+
