@@ -8,12 +8,6 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 .bar{height:44px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px}
-.ubar{height:24px;background:#1e3a8a;color:#f8fafc;display:flex;align-items:center;justify-content:space-between;padding:0 5px;font-size:8px;font-weight:700;font-family:monospace;border-bottom:1px solid #172554}
-.ubar b{color:#fde047;font-size:8.5px}.ubar .up{color:#86efac}.ubar .dn{color:#fca5a5}
-.ubar .hit-u{background:#16a34a;color:#fff;padding:1px 2px;border-radius:3px;animation:kedip .8s infinite}
-.ubar .hit-d{background:#dc2626;color:#fff;padding:1px 2px;border-radius:3px;animation:kedip .8s infinite}
-.ubar span{display:flex;align-items:center;gap:1px}
-.ed{cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.5);padding:1px 2px}
 .info{display:flex;flex-direction:column;min-width:0}
 .row{display:flex;align-items:center;gap:3px}
 .pair{color:#d97706;font-weight:800;font-size:10px}
@@ -31,7 +25,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer}
 .btn.on{background:#2962ff;color:#fff;border-color:#2962ff}.btn.pwr{background:#059669;color:#fff;border-color:#059669}
 .btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}.btn.inf{background:#d97706;color:#fff;border-color:#d97706}
-.main{flex:1;width:100%;height:calc(100vh - 68px);display:flex;flex-direction:column}
+.main{flex:1;width:100%;height:calc(100vh - 44px);display:flex;flex-direction:column}
 #tv,#pw,#nw,#iw{width:100%;height:100%}#pw,#nw,#iw{display:none;flex-direction:column}
 .sub{padding:6px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
@@ -66,15 +60,6 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
     <button id="bi" class="btn" onclick="goInfo()">Info</button>
   </div>
 </div>
-<div class="ubar">
-  <span class="ed" onclick="setOpenManual()" title="Ketuk untuk ubah angka Open">OP:<b id="uo">--</b>✎</span>
-  <span>+20:<b id="u20" class="up">--</b></span>
-  <span>+30:<b id="u30" class="up">--</b></span>
-  <span>+50:<b id="u50" class="up">--</b></span>
-  <span>-20:<b id="d20" class="dn">--</b></span>
-  <span>-30:<b id="d30" class="dn">--</b></span>
-  <span>-50:<b id="d50" class="dn">--</b></span>
-</div>
 <div class="main">
   <div id="tv"></div>
   <div id="pw">
@@ -97,14 +82,18 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Strip Biru Level Harian (+/-20, +/-30, +/-50)</div>
-        <div class="itxt">Ketuk <b>OP:...✎</b> untuk menyamakan harga Open dengan broker kamu. Level target akan berkedip otomatis saat harga berada di jarak &plusmn;1 poin.</div>
+        <div class="itit">2. Langkah Entry Aman (Anti Fake)</div>
+        <ol class="ilist">
+          <li><b>Tunggu candle selesai:</b> Pastikan tombol tetap berkedip sampai waktu 5 menit candle tutup (<i>close</i>).</li>
+          <li><b>Cek tombol Power:</b> Pastikan jarum mengarah ke <b>Beli / Beli Kuat</b> (BUY) atau <b>Jual / Jual Kuat</b> (SELL).</li>
+          <li><b>Cek tombol News:</b> Hindari entry 15 menit sebelum &amp; sesudah berita <b>🔴 Kuat (USD)</b>.</li>
+        </ol>
       </div>
     </div>
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false, curPrice=0;
+var cF='', pL=false, tvInit=false;
 var D=document, H='https://';
 var TV_CDN='s3.'+'tradingview'+'.com';
 var EP1='api.'+'binance'+'.com/api/v3/klines?symbol=PAXGUSDT';
@@ -116,48 +105,6 @@ function getKlines(q){
   return fetch(H+EP1+q)
     .then(function(r){ if(!r.ok) throw new Error('EP1'); return r.json(); })
     .catch(function(){ return fetch(H+EP2+q).then(function(r){ return r.json(); }); });
-}
-
-function todayKey(){
-  return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
-}
-
-function dekat(h, t){
-  return h > 0 && Math.abs(h - t) <= 1.0;
-}
-
-function renderOpenLevels(op){
-  var up20=op+20, up30=op+30, up50=op+50;
-  var dn20=op-20, dn30=op-30, dn50=op-50;
-  E('uo').innerText=op.toFixed(1);
-  var eu2=E('u20'), eu3=E('u30'), eu5=E('u50');
-  var ed2=E('d20'), ed3=E('d30'), ed5=E('d50');
-  eu2.innerText=up20.toFixed(1); eu3.innerText=up30.toFixed(1); eu5.innerText=up50.toFixed(1);
-  ed2.innerText=dn20.toFixed(1); ed3.innerText=dn30.toFixed(1); ed5.innerText=dn50.toFixed(1);
-  eu2.className = dekat(curPrice, up20) ? 'up hit-u' : 'up';
-  eu3.className = dekat(curPrice, up30) ? 'up hit-u' : 'up';
-  eu5.className = dekat(curPrice, up50) ? 'up hit-u' : 'up';
-  ed2.className = dekat(curPrice, dn20) ? 'dn hit-d' : 'dn';
-  ed3.className = dekat(curPrice, dn30) ? 'dn hit-d' : 'dn';
-  ed5.className = dekat(curPrice, dn50) ? 'dn hit-d' : 'dn';
-}
-
-function setOpenManual(){
-  var val = prompt('Masukkan harga OPEN hari ini (contoh: 3652).\nKosongkan lalu OK untuk otomatis:');
-  if(val === null) return;
-  var clean = val.trim().replace(',', '.');
-  if(clean === ''){
-    localStorage.removeItem('xau_man_open');
-    localStorage.removeItem('xau_man_date');
-    cekSinyal();
-    return;
-  }
-  var num = parseFloat(clean);
-  if(!isNaN(num) && num > 0){
-    localStorage.setItem('xau_man_open', num);
-    localStorage.setItem('xau_man_date', todayKey());
-    renderOpenLevels(num);
-  }
 }
 
 function tick(){
@@ -172,6 +119,7 @@ function tick(){
   else if(h>=6&&h<14){ b.innerText='🟡 Asia'; }
   else{ b.innerText='⚪ Spread'; b.classList.add('off'); }
 }
+
 function hideAll(){
   ['b5','bp','bn','bi'].forEach(function(i){ E(i).className='btn'; });
   ['tv','pw','nw','iw'].forEach(function(i){ E(i).style.display='none'; });
@@ -242,17 +190,6 @@ function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
 
-function updateOpenBar(){
-  var manOp=localStorage.getItem('xau_man_open'), manDt=localStorage.getItem('xau_man_date');
-  if(manOp && manDt===todayKey()){
-    renderOpenLevels(parseFloat(manOp));
-  } else {
-    getKlines('&interval=1d&limit=1').then(function(d){
-      if(Array.isArray(d) && d.length) renderOpenLevels(parseFloat(d[0][1]));
-    }).catch(function(){});
-  }
-}
-
 function cekSinyal(){
   getKlines('&interval=5m&limit=60').then(function(k){
     if(!Array.isArray(k) || k.length<25) return;
@@ -265,7 +202,6 @@ function cekSinyal(){
     var prev=k[idx-1], pCl=parseFloat(prev[4]);
     var last=k[idx], o=parseFloat(last[1]), hi=parseFloat(last[2]), lo=parseFloat(last[3]), cl=parseFloat(last[4]);
     var midBody=(o+cl)/2;
-    curPrice=cl;
 
     var crossCount=0, swHigh=-Infinity, swLow=Infinity;
     for(var j=idx-8; j<idx; j++){
@@ -316,11 +252,7 @@ function cekSinyal(){
       elS.className='sig s-off';
       elS.innerText='SELL';
     }
-
-    updateOpenBar();
-  }).catch(function(){
-    updateOpenBar();
-  });
+  }).catch(function(){});
 }
 
 tick();
