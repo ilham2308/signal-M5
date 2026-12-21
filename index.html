@@ -103,18 +103,16 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false;
+var cF='', pL=false, tvInit=false, dailyOpen=0;
 var D=document, H='https://';
 var TV_CDN='s3.'+'tradingview'+'.com';
-var EP1='api.'+'binance'+'.com/api/v3/klines?symbol=PAXGUSDT';
-var EP2='data-api.'+'binance'+'.vision/api/v3/klines?symbol=PAXGUSDT';
+var GOLD_API='api.'+'gold-api'+'.com/price/XAU';
+var CG_API='api.'+'coingecko'+'.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd&include_24hr_change=true';
 
 function E(i){ return D.getElementById(i); }
 
-function getKlines(q){
-  return fetch(H+EP1+q)
-    .then(function(r){ if(!r.ok) throw new Error('EP1'); return r.json(); })
-    .catch(function(){ return fetch(H+EP2+q).then(function(r){ return r.json(); }); });
+function todayKey(){
+  return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 }
 
 function tick(){
@@ -200,95 +198,147 @@ function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
 
-function updateDailyDot(curPrice){
-  getKlines('&interval=1d&limit=1').then(function(d){
-    if(!Array.isArray(d) || !d.length) return;
-    var op=parseFloat(d[0][1]), diff=curPrice-op;
-    var dot=E('dDot'), box=E('dailyBox');
-    if(diff>0){
-      dot.className='dot up';
-      box.title='Tren Daily NAIK (+'+diff.toFixed(1)+' poin dari Open '+op.toFixed(1)+')';
-    } else if(diff<0){
-      dot.className='dot dn';
-      box.title='Tren Daily TURUN ('+diff.toFixed(1)+' poin dari Open '+op.toFixed(1)+')';
-    } else {
-      dot.className='dot';
-      box.title='Harga sama dengan Open Daily ('+op.toFixed(1)+')';
-    }
-  }).catch(function(){});
+function setDailyDot(curPrice, opPrice){
+  var dot=E('dDot'), box=E('dailyBox');
+  var diff=curPrice - opPrice;
+  if(diff > 0){
+    dot.className='dot up';
+    box.title='Tren Daily NAIK (+'+diff.toFixed(2)+' dari Open '+opPrice.toFixed(2)+')';
+  } else if(diff < 0){
+    dot.className='dot dn';
+    box.title='Tren Daily TURUN ('+diff.toFixed(2)+' dari Open '+opPrice.toFixed(2)+')';
+  } else {
+    dot.className='dot';
+    box.title='Harga sama dengan Open ('+opPrice.toFixed(2)+')';
+  }
 }
 
-function cekSinyal(){
-  getKlines('&interval=5m&limit=60').then(function(k){
-    if(!Array.isArray(k) || k.length<25) return;
-    var mult=2/(20+1), emaArr=[parseFloat(k[0][4])];
-    for(var i=1; i<k.length; i++){
-      emaArr.push((parseFloat(k[i][4])-emaArr[i-1])*mult+emaArr[i-1]);
-    }
+var m5Candles=[], curCandle=null, lastM5Bucket=-1;
 
-    var idx=k.length-1, ema=emaArr[idx], prevEma=emaArr[idx-1];
-    var prev=k[idx-1], pCl=parseFloat(prev[4]);
-    var last=k[idx], o=parseFloat(last[1]), hi=parseFloat(last[2]), lo=parseFloat(last[3]), cl=parseFloat(last[4]);
-    var midBody=(o+cl)/2;
+function prosesSinyal(){
+  if(m5Candles.length < 22 || !curCandle) return;
+  var all = m5Candles.concat([curCandle]);
+  var mult=2/(20+1), emaArr=[all[0].c];
+  for(var i=1; i<all.length; i++){
+    emaArr.push((all[i].c - emaArr[i-1])*mult + emaArr[i-1]);
+  }
+  var idx=all.length-1, ema=emaArr[idx], prevEma=emaArr[idx-1];
+  var prev=all[idx-1], pCl=prev.c;
+  var last=all[idx], o=last.o, hi=last.h, lo=last.l, cl=last.c;
+  var midBody=(o+cl)/2;
 
-    updateDailyDot(cl);
+  var crossCount=0, swHigh=-Infinity, swLow=Infinity;
+  for(var j=idx-8; j<idx; j++){
+    var cO=all[j].o, cH=all[j].h, cL=all[j].l, cC=all[j].c, cE=emaArr[j];
+    var pC2=all[j-1].c, pE2=emaArr[j-1];
+    if((cO<=cE && cC>=cE) || (cO>=cE && cC<=cE) || (pC2<pE2 && cC>cE) || (pC2>pE2 && cC<cE)) crossCount++;
+    if(cH>swHigh) swHigh=cH;
+    if(cL<swLow) swLow=cL;
+  }
 
-    var crossCount=0, swHigh=-Infinity, swLow=Infinity;
-    for(var j=idx-8; j<idx; j++){
-      var cO=parseFloat(k[j][1]), cH=parseFloat(k[j][2]), cL=parseFloat(k[j][3]), cC=parseFloat(k[j][4]), cE=emaArr[j];
-      var pC2=parseFloat(k[j-1][4]), pE2=emaArr[j-1];
-      if((cO<=cE && cC>=cE) || (cO>=cE && cC<=cE) || (pC2<pE2 && cC>cE) || (pC2>pE2 && cC<cE)) crossCount++;
-      if(cH>swHigh) swHigh=cH;
-      if(cL<swLow) swLow=cL;
-    }
+  var isSideways = crossCount >= 3;
+  var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema);
+  var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema);
 
-    var isSideways = crossCount >= 3;
-    var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema);
-    var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema);
+  var elSW=E('sigSW');
+  if(isSideways && !swBreakBuy && !swBreakSell){
+    elSW.className='sig sw-on';
+    elSW.innerText='SW ⚠️';
+  } else {
+    elSW.className='sig sw-off';
+    elSW.innerText='SW';
+  }
 
-    var elSW=E('sigSW');
-    if(isSideways && !swBreakBuy && !swBreakSell){
-      elSW.className='sig sw-on';
-      elSW.innerText='SW ⚠️';
-    } else {
-      elSW.className='sig sw-off';
-      elSW.innerText='SW';
-    }
+  var buyBreak=(cl>o)&&(o<=ema)&&(midBody>=ema);
+  var buyRetest=(pCl>prevEma)&&(lo<=ema)&&(cl>ema);
+  var sellBreak=(cl<o)&&(o>=ema)&&(midBody<=ema);
+  var sellRetest=(pCl<prevEma)&&(hi>=ema)&&(cl<ema);
 
-    var buyBreak=(cl>o)&&(o<=ema)&&(midBody>=ema);
-    var buyRetest=(pCl>prevEma)&&(lo<=ema)&&(cl>ema);
-    var sellBreak=(cl<o)&&(o>=ema)&&(midBody<=ema);
-    var sellRetest=(pCl<prevEma)&&(hi>=ema)&&(cl<ema);
+  var elB=E('sigB'), elS=E('sigS');
+  if(swBreakBuy){
+    elB.className='sig b-on'; elB.innerText='BUY ⚡';
+  } else if(buyBreak || buyRetest){
+    elB.className='sig b-on'; elB.innerText=(buyRetest || (buyBreak && pCl>prevEma)) ? 'BUY 🔥' : 'BUY ▲';
+  } else {
+    elB.className='sig b-off'; elB.innerText='BUY';
+  }
 
-    var elB=E('sigB'), elS=E('sigS');
-    if(swBreakBuy){
-      elB.className='sig b-on';
-      elB.innerText='BUY ⚡';
-    } else if(buyBreak || buyRetest){
-      elB.className='sig b-on';
-      elB.innerText=(buyRetest || (buyBreak && pCl>prevEma)) ? 'BUY 🔥' : 'BUY ▲';
-    } else {
-      elB.className='sig b-off';
-      elB.innerText='BUY';
-    }
-
-    if(swBreakSell){
-      elS.className='sig s-on';
-      elS.innerText='SELL ⚡';
-    } else if(sellBreak || sellRetest){
-      elS.className='sig s-on';
-      elS.innerText=(sellRetest || (sellBreak && pCl<prevEma)) ? 'SELL 🔥' : 'SELL ▼';
-    } else {
-      elS.className='sig s-off';
-      elS.innerText='SELL';
-    }
-  }).catch(function(){});
+  if(swBreakSell){
+    elS.className='sig s-on'; elS.innerText='SELL ⚡';
+  } else if(sellBreak || sellRetest){
+    elS.className='sig s-on'; elS.innerText=(sellRetest || (sellBreak && pCl<prevEma)) ? 'SELL 🔥' : 'SELL ▼';
+  } else {
+    elS.className='sig s-off'; elS.innerText='SELL';
+  }
 }
+
+function cekHargaLive(){
+  fetch(H+GOLD_API)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var price = parseFloat(data.price);
+      if(isNaN(price) || price <= 0) throw new Error('bad price');
+
+      var savedDate = localStorage.getItem('xau_d_date');
+      var savedOpen = parseFloat(localStorage.getItem('xau_d_open'));
+      if(savedDate !== todayKey() || isNaN(savedOpen) || savedOpen <= 0){
+        savedOpen = price;
+        localStorage.setItem('xau_d_date', todayKey());
+        localStorage.setItem('xau_d_open', price);
+      }
+      setDailyDot(price, savedOpen);
+
+      var bucket = Math.floor(Date.now() / 300000);
+      if(m5Candles.length === 0){
+        for(var k=0; k<25; k++){
+          m5Candles.push({o:price, h:price, l:price, c:price});
+        }
+      }
+      if(bucket !== lastM5Bucket){
+        if(curCandle) m5Candles.push(curCandle);
+        if(m5Candles.length > 60) m5Candles.shift();
+        curCandle = {o:price, h:price, l:price, c:price};
+        lastM5Bucket = bucket;
+      } else {
+        if(price > curCandle.h) curCandle.h = price;
+        if(price < curCandle.l) curCandle.l = price;
+        curCandle.c = price;
+      }
+      prosesSinyal();
+    })
+    .catch(function(){
+      fetch(H+CG_API).then(function(r){ return r.json(); }).then(function(g){
+        var p = g['pax-gold'].usd;
+        var chg = g['pax-gold'].usd_24h_change || 0;
+        var estOpen = p / (1 + (chg/100));
+        setDailyDot(p, estOpen);
+      }).catch(function(){});
+    });
+}
+
+E('dailyBox').style.cursor='pointer';
+E('dailyBox').onclick=function(){
+  var v=prompt('Masukkan harga OPEN Daily dari broker kamu (kosongkan untuk reset otomatis):');
+  if(v===null) return;
+  var cl=v.trim().replace(',','.');
+  if(cl===''){
+    localStorage.removeItem('xau_d_date');
+    localStorage.removeItem('xau_d_open');
+    cekHargaLive();
+    return;
+  }
+  var n=parseFloat(cl);
+  if(!isNaN(n) && n>0){
+    localStorage.setItem('xau_d_date', todayKey());
+    localStorage.setItem('xau_d_open', n);
+    cekHargaLive();
+  }
+};
 
 tick();
 setInterval(tick, 1000);
-cekSinyal();
-setInterval(cekSinyal, 3000);
+cekHargaLive();
+setInterval(cekHargaLive, 3000);
 
 var s=D.createElement('script');
 s.src=H+TV_CDN+'/tv.js';
