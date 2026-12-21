@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + Daily +/-30 +/-50</title>
+<title>XAU/USD M5 EMA 20 + Daily Open +/-30 +/-50</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -65,12 +65,12 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
   </div>
 </div>
 <div class="ubar">
-  <span>OPEN: <b id="uo">--</b></span>
+  <span>OPEN 1D: <b id="uo">Memuat</b></span>
   <span>+30: <b id="u30" class="up">--</b></span>
   <span>+50: <b id="u50" class="up">--</b></span>
 </div>
 <div class="dbar">
-  <span>OPEN: <b id="do">--</b></span>
+  <span>OPEN 1D: <b id="do">Memuat</b></span>
   <span>-30: <b id="d30" class="lv30">--</b></span>
   <span>-50: <b id="d50" class="lv50">--</b></span>
 </div>
@@ -87,7 +87,7 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
 <!-- BATAS BAGIAN 1 -->
 <!-- MULAI BAGIAN 2 -->
   <div id="iw">
-    <div class="sub i"><span>📖 Cara Pakai Scalping M5</span><span>EMA 20 &amp; Open +/-30/50</span></div>
+    <div class="sub i"><span>📖 Cara Pakai Scalping M5</span><span>EMA 20 &amp; Open 1D</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Arti Tombol Berkedip (BUY &amp; SELL)</div>
@@ -110,10 +110,11 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
         </svg>
       </div>
       <div class="icard">
-        <div class="itit">2. Fungsi Strip Biru (+30/+50) &amp; Hitam (-30/-50)</div>
+        <div class="itit">2. Fungsi Strip Biru &amp; Hitam (OPEN 1D)</div>
         <ul class="ilist">
-          <li><b>Strip Biru (Atas):</b> Menampilkan target kenaikan <b>+$30</b> dan <b>+$50</b> dari harga Daily Open (berkedip hijau jika harga menyentuh batas jenuh beli).</li>
-          <li><b>Strip Hitam (Bawah):</b> Menampilkan target penurunan <b>-$30</b> dan <b>-$50</b> dari harga Daily Open (berkedip merah jika harga menyentuh batas jenuh jual).</li>
+          <li><b>OPEN 1D:</b> Angka harga pembukaan candle Daily hari ini (otomatis terisi dan berubah tiap ganti hari).</li>
+          <li><b>Strip Biru (+30 &amp; +50):</b> Target kenaikan +$30 dan +$50 dari pembukaan candle hari ini (contoh: Open 3600 &rarr; +30 = <b>3630</b>, +50 = <b>3650</b>).</li>
+          <li><b>Strip Hitam (-30 &amp; -50):</b> Target penurunan -$30 dan -$50 dari pembukaan candle hari ini (contoh: Open 3600 &rarr; -30 = <b>3570</b>, -50 = <b>3550</b>).</li>
         </ul>
       </div>
       <div class="icard">
@@ -135,8 +136,13 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
   </div>
 </div>
 <script>
-var cF='',pL=false,D=document,H='https://',TV='tradingview.com',API='https://binance.com';
+var cF='',pL=false,D=document,H='https://',TV='tradingview.com';
+var EP1='https://binance.com';
+var EP2='data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT';
 function E(i){return D.getElementById(i);}
+function getKlines(q){
+  return fetch(H+EP1+q).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch(H+EP2+q).then(function(r){return r.json();});});
+}
 function tick(){
   var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
   var h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),w=d.getDay();
@@ -171,7 +177,7 @@ function goNews(){hideAll();E('bn').className='btn nws';E('nw').style.display='f
 function goInfo(){hideAll();E('bi').className='btn inf';E('iw').style.display='flex';}
 var curPrice=0;
 function cekSinyal(){
-  fetch(H+API+'&interval=5m&limit=60').then(function(r){return r.json();}).then(function(k){
+  getKlines('&interval=5m&limit=60').then(function(k){
     if(!Array.isArray(k)||k.length<25)return;
     var mult=2/(20+1),ema=parseFloat(k[0][4]);
     for(var i=1;i<k.length;i++){ema=(parseFloat(k[i][4])-ema)*mult+ema;}
@@ -182,7 +188,7 @@ function cekSinyal(){
     if(buySig){elB.className='sig b-on';elB.innerText='BUY ▲';}else{elB.className='sig b-off';elB.innerText='BUY';}
     if(sellSig){elS.className='sig s-on';elS.innerText='SELL ▼';}else{elS.className='sig s-off';elS.innerText='SELL';}
   }).catch(function(){});
-  fetch(H+API+'&interval=1d&limit=1').then(function(r){return r.json();}).then(function(d){
+  getKlines('&interval=1d&limit=1').then(function(d){
     if(!Array.isArray(d)||!d.length)return;
     var op=parseFloat(d[0][1]),up30=op+30,up50=op+50,dn30=op-30,dn50=op-50;
     E('uo').innerText=op.toFixed(2);E('do').innerText=op.toFixed(2);
