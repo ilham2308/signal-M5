@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + Sideways</title>
+<title>XAU/USD M5 EMA 20 + Sideways Pro</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -68,15 +68,19 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Panduan Singkat M5</span><span>EMA 20</span></div>
+    <div class="sub i"><span>Panduan Scalping M5 Pro</span><span>EMA 20 + Filter Anti-Fake</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Titik Tren Daily</div>
+        <div class="itit">1. Titik Tren Daily (Sebelah XAU/USD)</div>
         <div class="itxt"><span class="badge-g">Hijau</span> harga di atas Open hari ini. <span class="badge-r">Merah</span> harga di bawah Open hari ini. Ketuk area pair untuk isi Open manual.</div>
       </div>
       <div class="icard">
-        <div class="itit">2. Tiga Sinyal Utama</div>
-        <div class="itxt"><span class="badge-g">BUY ▲</span>/<span class="badge-r">SELL ▼</span> tembus 50% badan di EMA 20. <span class="badge-g">BUY 🔥</span>/<span class="badge-r">SELL 🔥</span> pantulan ekor di EMA 20. <span class="badge-y">SW ⚠️</span> sideways lalu <span class="badge-g">BUY ⚡</span>/<span class="badge-r">SELL ⚡</span> saat tembus batas sideways.</div>
+        <div class="itit">2. Tiga Sinyal Akurat (Anti-Fake)</div>
+        <ul class="ilist">
+          <li><span class="badge-g">BUY ▲</span> / <span class="badge-r">SELL ▼</span> <b>(Clean Breakout):</b> Candle menembus &ge;50% badan di EMA 20 <b>tanpa ekor depan yang panjang</b> (ekor tidak boleh lebih panjang dari badan candle).</li>
+          <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Konfirmasi 2-Candle):</b> Candle ke-1 sudah tembus EMA 20, lalu Candle ke-2 menembus High/Low Candle ke-1 atau memantul di garis EMA 20.</li>
+          <li><span class="badge-y">SW ⚠️</span> &rarr; <span class="badge-g">BUY ⚡</span> / <span class="badge-r">SELL ⚡</span> <b>(Sideways Breakout):</b> Muncul saat candle menembus batas sideways dengan <b>badan tebal (&ge;1.5x rata-rata sideways)</b>.</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -224,24 +228,27 @@ function hitungSinyalM5(candles){
     emaArr.push((candles[i].c - emaArr[i-1])*mult + emaArr[i-1]);
   }
   var idx=candles.length-1, ema=emaArr[idx], prevEma=emaArr[idx-1];
-  var prev=candles[idx-1], pCl=prev.c;
+  var prev=candles[idx-1], pOp=prev.o, pHi=prev.h, pLo=prev.l, pCl=prev.c;
   var last=candles[idx], o=last.o, hi=last.h, lo=last.l, cl=last.c;
+  var body=Math.abs(cl-o), upperWick=hi-Math.max(o,cl), lowerWick=Math.min(o,cl)-lo;
   var midBody=(o+cl)/2;
 
   updateDailyBias(cl);
 
-  var crossCount=0, swHigh=-Infinity, swLow=Infinity;
+  var crossCount=0, swHigh=-Infinity, swLow=Infinity, sumBody=0;
   for(var j=idx-8; j<idx; j++){
     var cO=candles[j].o, cH=candles[j].h, cL=candles[j].l, cC=candles[j].c, cE=emaArr[j];
     var pC2=candles[j-1].c, pE2=emaArr[j-1];
     if((cO<=cE && cC>=cE) || (cO>=cE && cC<=cE) || (pC2<pE2 && cC>cE) || (pC2>pE2 && cC<cE)) crossCount++;
     if(cH>swHigh) swHigh=cH;
     if(cL<swLow) swLow=cL;
+    sumBody += Math.abs(cC-cO);
   }
+  var avgSwBody = sumBody / 8;
 
   var isSideways = crossCount >= 3;
-  var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema);
-  var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema);
+  var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema) && (body >= avgSwBody*1.4) && (upperWick <= body);
+  var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema) && (body >= avgSwBody*1.4) && (lowerWick <= body);
 
   var elSW=E('sigSW');
   if(isSideways && !swBreakBuy && !swBreakSell){
@@ -250,24 +257,34 @@ function hitungSinyalM5(candles){
     elSW.className='sig sw-off'; elSW.innerText='SW';
   }
 
-  var buyBreak=(cl>o)&&(o<=ema)&&(midBody>=ema);
-  var buyRetest=(pCl>prevEma)&&(lo<=ema)&&(cl>ema);
-  var sellBreak=(cl<o)&&(o>=ema)&&(midBody<=ema);
-  var sellRetest=(pCl<prevEma)&&(hi>=ema)&&(cl<ema);
+  // Perintah 1: Clean Breakout EMA 20 (Wajib ekor depan <= badan candle)
+  var buyCleanBreak = (cl>o) && (o<=ema) && (midBody>=ema) && (upperWick<=body);
+  var sellCleanBreak = (cl<o) && (o>=ema) && (midBody<=ema) && (lowerWick<=body);
+
+  // Perintah 2: Konfirmasi 2-Candle (Retest EMA atau Follow-Through tembus High/Low Candle 1)
+  var c1WasBuyBreak = (pCl>pOp) && (pOp<=prevEma) && (((pOp+pCl)/2)>=prevEma);
+  var buy2Candle = ((pCl>prevEma) && (lo<=ema) && (cl>ema) && (upperWick<=body)) || (c1WasBuyBreak && (o>ema) && (cl>pHi));
+
+  var c1WasSellBreak = (pCl<pOp) && (pOp>=prevEma) && (((pOp+pCl)/2)<=prevEma);
+  var sell2Candle = ((pCl<prevEma) && (hi>=ema) && (cl<ema) && (lowerWick<=body)) || (c1WasSellBreak && (o<ema) && (cl<pLo));
 
   var elB=E('sigB'), elS=E('sigS');
   if(swBreakBuy){
     elB.className='sig b-on'; elB.innerText='BUY ⚡';
-  } else if(buyBreak || buyRetest){
-    elB.className='sig b-on'; elB.innerText=(buyRetest || (buyBreak && pCl>prevEma)) ? 'BUY 🔥' : 'BUY ▲';
+  } else if(buy2Candle){
+    elB.className='sig b-on'; elB.innerText='BUY 🔥';
+  } else if(buyCleanBreak){
+    elB.className='sig b-on'; elB.innerText='BUY ▲';
   } else {
     elB.className='sig b-off'; elB.innerText='BUY';
   }
 
   if(swBreakSell){
     elS.className='sig s-on'; elS.innerText='SELL ⚡';
-  } else if(sellBreak || sellRetest){
-    elS.className='sig s-on'; elS.innerText=(sellRetest || (sellBreak && pCl<prevEma)) ? 'SELL 🔥' : 'SELL ▼';
+  } else if(sell2Candle){
+    elS.className='sig s-on'; elS.innerText='SELL 🔥';
+  } else if(sellCleanBreak){
+    elS.className='sig s-on'; elS.innerText='SELL ▼';
   } else {
     elS.className='sig s-off'; elS.innerText='SELL';
   }
