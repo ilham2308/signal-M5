@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + Sideways Pro</title>
+<title>XAU/USD M5 EMA 20 Master</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -68,25 +68,27 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Panduan Scalping M5 Pro</span><span>EMA 20 + Filter Anti-Fake</span></div>
+    <div class="sub i"><span>5 Aturan Mutlak EMA 20 M5</span><span>Anti-Fake</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Titik Tren Daily (Sebelah XAU/USD)</div>
         <div class="itxt"><span class="badge-g">Hijau</span> harga di atas Open hari ini. <span class="badge-r">Merah</span> harga di bawah Open hari ini. Ketuk area pair untuk isi Open manual.</div>
       </div>
       <div class="icard">
-        <div class="itit">2. Tiga Sinyal Akurat (Anti-Fake)</div>
+        <div class="itit">2. Lima Aturan Mutlak Penembusan EMA 20</div>
         <ul class="ilist">
-          <li><span class="badge-g">BUY ▲</span> / <span class="badge-r">SELL ▼</span> <b>(Clean Breakout):</b> Candle menembus &ge;50% badan di EMA 20 <b>tanpa ekor depan yang panjang</b> (ekor tidak boleh lebih panjang dari badan candle).</li>
-          <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Konfirmasi 2-Candle):</b> Candle ke-1 sudah tembus EMA 20, lalu Candle ke-2 menembus High/Low Candle ke-1 atau memantul di garis EMA 20.</li>
-          <li><span class="badge-y">SW ⚠️</span> &rarr; <span class="badge-g">BUY ⚡</span> / <span class="badge-r">SELL ⚡</span> <b>(Sideways Breakout):</b> Muncul saat candle menembus batas sideways dengan <b>badan tebal (&ge;1.5x rata-rata sideways)</b>.</li>
+          <li><span class="badge-g">BUY ▲</span> / <span class="badge-r">SELL ▼</span> <b>(Aturan 1 - Clean Breakout):</b> Candle memotong EMA 20 &ge;50% badan, sudut EMA searah, dan ekor depan pendek.</li>
+          <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Aturan 2 - 2-Candle Follow-Through):</b> Candle ke-2 menembus High/Low Candle ke-1 setelah breakout EMA 20.</li>
+          <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Aturan 3 - EMA 20 Retest):</b> Ekor menyentuh/menusuk garis EMA 20 namun gagal tembus dan close kembali di sisi tren.</li>
+          <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Aturan 4 - Pullback &amp; Continuation):</b> Koreksi 2–6 candle di atas/bawah EMA 20 lalu tembus puncak/lembah gelombang sebelumnya.</li>
+          <li><span class="badge-y">SW ⚠️</span> &rarr; <span class="badge-g">BUY ⚡</span> / <span class="badge-r">SELL ⚡</span> <b>(Aturan 5 - Sideways Breakout):</b> Tembus batas kotak sideways dengan badan candle tebal (&ge;1.1x rata-rata).</li>
         </ul>
       </div>
     </div>
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false;
+var cF='', pL=false, tvInit=false, testMode=false;
 var D=document, H='https://';
 var TV_CDN=['s3','tradingview','com'].join('.');
 var BN_VIS=['data-api','binance','vision'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
@@ -121,26 +123,12 @@ function goChart(){
   if(!tvInit && typeof TradingView !== 'undefined'){
     tvInit=true;
     new TradingView.widget({
-      autosize:true,
-      symbol:'OANDA:XAUUSD',
-      interval:'5',
-      timezone:'Asia/Jakarta',
-      theme:'light',
-      style:'1',
-      locale:'id',
-      toolbar_bg:'#f1f3f6',
-      enable_publishing:false,
-      hide_top_toolbar:true,
-      hide_side_toolbar:true,
-      allow_symbol_change:false,
-      save_image:false,
-      container_id:'tv',
+      autosize:true, symbol:'OANDA:XAUUSD', interval:'5', timezone:'Asia/Jakarta',
+      theme:'light', style:'1', locale:'id', toolbar_bg:'#f1f3f6',
+      enable_publishing:false, hide_top_toolbar:true, hide_side_toolbar:true,
+      allow_symbol_change:false, save_image:false, container_id:'tv',
       studies:[{id:'MAExp@tv-basicstudies',inputs:{length:20}}],
-      studies_overrides:{
-        'moving average exponential.length':20,
-        'moving average exponential.plot.color':'#2962ff',
-        'moving average exponential.plot.linewidth':2
-      }
+      studies_overrides:{'moving average exponential.length':20,'moving average exponential.plot.color':'#2962ff','moving average exponential.plot.linewidth':2}
     });
   }
 }
@@ -180,10 +168,8 @@ function goNews(){
 function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
-
 function setDailyDot(curPrice, opPrice){
-  var dot=E('dDot'), box=E('dailyBox');
-  var diff=curPrice - opPrice;
+  var dot=E('dDot'), box=E('dailyBox'), diff=curPrice - opPrice;
   if(diff > 0){
     dot.className='dot up';
     box.title='Candle Daily NAIK (+'+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
@@ -207,22 +193,20 @@ function updateDailyBias(curPrice){
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       if(!Array.isArray(d) || !d.length) throw 0;
-      var opDaily = parseFloat(d[0][1]);
-      setDailyDot(curPrice, opDaily);
+      setDailyDot(curPrice, parseFloat(d[0][1]));
     })
     .catch(function(){
       fetch(H+CC_API+'histoday?fsym=PAXG&tsym=USD&limit=1')
         .then(function(r){ return r.json(); })
         .then(function(res){
           var arr = res.Data.Data;
-          var opDaily = parseFloat(arr[arr.length-1].open);
-          setDailyDot(curPrice, opDaily);
+          setDailyDot(curPrice, parseFloat(arr[arr.length-1].open));
         }).catch(function(){});
     });
 }
 
 function hitungSinyalM5(candles){
-  if(!Array.isArray(candles) || candles.length < 25) return;
+  if(testMode || !Array.isArray(candles) || candles.length < 25) return;
   var mult=2/(20+1), emaArr=[candles[0].c];
   for(var i=1; i<candles.length; i++){
     emaArr.push((candles[i].c - emaArr[i-1])*mult + emaArr[i-1]);
@@ -235,6 +219,7 @@ function hitungSinyalM5(candles){
 
   updateDailyBias(cl);
 
+  // Aturan 5: Deteksi Sideways & Breakout Sideways
   var crossCount=0, swHigh=-Infinity, swLow=Infinity, sumBody=0;
   for(var j=idx-8; j<idx; j++){
     var cO=candles[j].o, cH=candles[j].h, cL=candles[j].l, cC=candles[j].c, cE=emaArr[j];
@@ -245,10 +230,9 @@ function hitungSinyalM5(candles){
     sumBody += Math.abs(cC-cO);
   }
   var avgSwBody = sumBody / 8;
-
   var isSideways = crossCount >= 3;
-  var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema) && (body >= avgSwBody*1.4) && (upperWick <= body);
-  var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema) && (body >= avgSwBody*1.4) && (lowerWick <= body);
+  var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema) && (body >= avgSwBody*1.1);
+  var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema) && (body >= avgSwBody*1.1);
 
   var elSW=E('sigSW');
   if(isSideways && !swBreakBuy && !swBreakSell){
@@ -257,39 +241,48 @@ function hitungSinyalM5(candles){
     elSW.className='sig sw-off'; elSW.innerText='SW';
   }
 
-  // Perintah 1: Clean Breakout EMA 20 (Wajib ekor depan <= badan candle)
-  var buyCleanBreak = (cl>o) && (o<=ema) && (midBody>=ema) && (upperWick<=body);
-  var sellCleanBreak = (cl<o) && (o>=ema) && (midBody<=ema) && (lowerWick<=body);
+  // Aturan 1: Clean Breakout EMA 20 + Sudut EMA Searah
+  var emaUp = ema >= prevEma, emaDn = ema <= prevEma;
+  var buyCleanBreak = (cl>o) && (o<=ema) && (midBody>=ema) && emaUp && (upperWick <= body*1.2);
+  var sellCleanBreak = (cl<o) && (o>=ema) && (midBody<=ema) && emaDn && (lowerWick <= body*1.2);
 
-  // Perintah 2: Konfirmasi 2-Candle (Retest EMA atau Follow-Through tembus High/Low Candle 1)
+  // Aturan 2 & 3: Follow-Through 2-Candle & EMA 20 Retest/Rejection
   var c1WasBuyBreak = (pCl>pOp) && (pOp<=prevEma) && (((pOp+pCl)/2)>=prevEma);
-  var buy2Candle = ((pCl>prevEma) && (lo<=ema) && (cl>ema) && (upperWick<=body)) || (c1WasBuyBreak && (o>ema) && (cl>pHi));
+  var buyRetest = (pCl>prevEma) && (lo<=ema) && (cl>ema) && (upperWick <= body*1.2);
+  var buyFollow = c1WasBuyBreak && (o>ema) && (cl>pHi);
 
   var c1WasSellBreak = (pCl<pOp) && (pOp>=prevEma) && (((pOp+pCl)/2)<=prevEma);
-  var sell2Candle = ((pCl<prevEma) && (hi>=ema) && (cl<ema) && (lowerWick<=body)) || (c1WasSellBreak && (o<ema) && (cl<pLo));
+  var sellRetest = (pCl<prevEma) && (hi>=ema) && (cl<ema) && (lowerWick <= body*1.2);
+  var sellFollow = c1WasSellBreak && (o<ema) && (cl<pLo);
+
+  // Aturan 4: Pullback & Wave Continuation (2-6 candle setelah tembus EMA 20)
+  var allAboveEma=true, hadRedPullback=false, waveHigh=-Infinity, hadBreakUp=false;
+  var allBelowEma=true, hadGreenPullback=false, waveLow=Infinity, hadBreakDn=false;
+  for(var m=idx-6; m<idx; m++){
+    if(candles[m].c <= emaArr[m]) allAboveEma=false;
+    if(candles[m].c < candles[m].o) hadRedPullback=true;
+    if(candles[m].h > waveHigh) waveHigh=candles[m].h;
+    if(candles[m-1] && candles[m-1].c <= emaArr[m-1] && candles[m].c > emaArr[m]) hadBreakUp=true;
+
+    if(candles[m].c >= emaArr[m]) allBelowEma=false;
+    if(candles[m].c > candles[m].o) hadGreenPullback=true;
+    if(candles[m].l < waveLow) waveLow=candles[m].l;
+    if(candles[m-1] && candles[m-1].c >= emaArr[m-1] && candles[m].c < emaArr[m]) hadBreakDn=true;
+  }
+  var buyContinuation = allAboveEma && hadBreakUp && hadRedPullback && (cl>o) && (cl>=waveHigh) && (upperWick <= body*1.2);
+  var sellContinuation = allBelowEma && hadBreakDn && hadGreenPullback && (cl<o) && (cl<=waveLow) && (lowerWick <= body*1.2);
 
   var elB=E('sigB'), elS=E('sigS');
-  if(swBreakBuy){
-    elB.className='sig b-on'; elB.innerText='BUY ⚡';
-  } else if(buy2Candle){
-    elB.className='sig b-on'; elB.innerText='BUY 🔥';
-  } else if(buyCleanBreak){
-    elB.className='sig b-on'; elB.innerText='BUY ▲';
-  } else {
-    elB.className='sig b-off'; elB.innerText='BUY';
-  }
+  if(swBreakBuy){ elB.className='sig b-on'; elB.innerText='BUY ⚡'; }
+  else if(buyRetest || buyFollow || buyContinuation){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
+  else if(buyCleanBreak){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
+  else { elB.className='sig b-off'; elB.innerText='BUY'; }
 
-  if(swBreakSell){
-    elS.className='sig s-on'; elS.innerText='SELL ⚡';
-  } else if(sell2Candle){
-    elS.className='sig s-on'; elS.innerText='SELL 🔥';
-  } else if(sellCleanBreak){
-    elS.className='sig s-on'; elS.innerText='SELL ▼';
-  } else {
-    elS.className='sig s-off'; elS.innerText='SELL';
-  }
+  if(swBreakSell){ elS.className='sig s-on'; elS.innerText='SELL ⚡'; }
+  else if(sellRetest || sellFollow || sellContinuation){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
+  else if(sellCleanBreak){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
+  else { elS.className='sig s-off'; elS.innerText='SELL'; }
 }
-
 function cekSinyal(){
   fetch(H+BN_VIS+'&interval=5m&limit=60')
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -310,6 +303,16 @@ function cekSinyal(){
         }).catch(function(){});
     });
 }
+
+E('sigSW').style.cursor='pointer';
+E('sigSW').onclick=function(){
+  if(testMode) return;
+  testMode=true;
+  E('sigSW').className='sig sw-on'; E('sigSW').innerText='SW ⚠️';
+  E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
+  E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
+  setTimeout(function(){ testMode=false; cekSinyal(); }, 4000);
+};
 
 E('dailyBox').style.cursor='pointer';
 E('dailyBox').onclick=function(){
