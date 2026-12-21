@@ -10,6 +10,9 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .bar{height:44px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px}
 .info{display:flex;flex-direction:column;min-width:0}
 .row{display:flex;align-items:center;gap:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;display:inline-block;flex-shrink:0;transition:.3s}
+.dot.up{background:#16a34a;box-shadow:0 0 5px rgba(22,163,74,.7)}
+.dot.dn{background:#dc2626;box-shadow:0 0 5px rgba(220,38,38,.7)}
 .pair{color:#d97706;font-weight:800;font-size:10px}
 .clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:8px;font-weight:700;padding:1px 3px;border-radius:3px}
 .ses{font-size:7.5px;font-weight:700;color:#059669;margin-top:2px}.ses.off{color:#6b7280}.ses.hot{color:#dc2626}
@@ -47,7 +50,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 <body>
 <div class="bar">
   <div class="info">
-    <div class="row"><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span></div>
+    <div class="row" id="dailyBox" title="Memuat arah Open Daily..."><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span></div>
     <div id="s" class="ses">Memuat...</div>
   </div>
   <div class="nav">
@@ -74,7 +77,14 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
     <div class="sub i"><span>📖 Panduan Scalping M5</span><span>EMA 20 &amp; Sideways</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Tiga Perintah Sinyal (Breakout, Retest &amp; Sideways)</div>
+        <div class="itit">1. Indikator Titik Tren Daily (Sebelah XAU/USD)</div>
+        <ul class="ilist">
+          <li><span class="badge-g">● Titik Hijau</span> Harga saat ini berada <b>di atas harga Open Daily</b> (tren harian sedang naik / bullish).</li>
+          <li><span class="badge-r">● Titik Merah</span> Harga saat ini berada <b>di bawah harga Open Daily</b> (tren harian sedang turun / bearish).</li>
+        </ul>
+      </div>
+      <div class="icard">
+        <div class="itit">2. Tiga Perintah Sinyal (Breakout, Retest &amp; Sideways)</div>
         <ul class="ilist">
           <li><span class="badge-g">BUY ▲</span> / <span class="badge-r">SELL ▼</span> <b>(Perintah 1 - Breakout):</b> Candle menembus garis biru EMA 20 dan &ge;50% badannya melewati garis biru.</li>
           <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Perintah 2 - Retest):</b> Candle sebelumnya sudah close melewati EMA 20, lalu candle berikutnya menyentuh EMA 20 dengan ekor namun gagal tembus dan bertahan di sisi tren.</li>
@@ -82,11 +92,11 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Langkah Entry Aman (Anti Fake)</div>
+        <div class="itit">3. Langkah Entry Aman (Anti Fake)</div>
         <ol class="ilist">
           <li><b>Tunggu candle selesai:</b> Pastikan tombol tetap berkedip sampai waktu 5 menit candle tutup (<i>close</i>).</li>
-          <li><b>Cek tombol Power:</b> Pastikan jarum mengarah ke <b>Beli / Beli Kuat</b> (BUY) atau <b>Jual / Jual Kuat</b> (SELL).</li>
-          <li><b>Cek tombol News:</b> Hindari entry 15 menit sebelum &amp; sesudah berita <b>🔴 Kuat (USD)</b>.</li>
+          <li><b>Utamakan searah titik Daily:</b> Sinyal BUY lebih kuat jika titik sebelah XAU/USD berwarna <b>Hijau</b>, dan SELL lebih kuat jika titik berwarna <b>Merah</b>.</li>
+          <li><b>Cek Power &amp; News:</b> Pastikan jarum Power mendukung dan hindari 15 menit sekitar berita <b>🔴 Kuat (USD)</b>.</li>
         </ol>
       </div>
     </div>
@@ -190,6 +200,24 @@ function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
 
+function updateDailyDot(curPrice){
+  getKlines('&interval=1d&limit=1').then(function(d){
+    if(!Array.isArray(d) || !d.length) return;
+    var op=parseFloat(d[0][1]), diff=curPrice-op;
+    var dot=E('dDot'), box=E('dailyBox');
+    if(diff>0){
+      dot.className='dot up';
+      box.title='Tren Daily NAIK (+'+diff.toFixed(1)+' poin dari Open '+op.toFixed(1)+')';
+    } else if(diff<0){
+      dot.className='dot dn';
+      box.title='Tren Daily TURUN ('+diff.toFixed(1)+' poin dari Open '+op.toFixed(1)+')';
+    } else {
+      dot.className='dot';
+      box.title='Harga sama dengan Open Daily ('+op.toFixed(1)+')';
+    }
+  }).catch(function(){});
+}
+
 function cekSinyal(){
   getKlines('&interval=5m&limit=60').then(function(k){
     if(!Array.isArray(k) || k.length<25) return;
@@ -202,6 +230,8 @@ function cekSinyal(){
     var prev=k[idx-1], pCl=parseFloat(prev[4]);
     var last=k[idx], o=parseFloat(last[1]), hi=parseFloat(last[2]), lo=parseFloat(last[3]), cl=parseFloat(last[4]);
     var midBody=(o+cl)/2;
+
+    updateDailyDot(cl);
 
     var crossCount=0, swHigh=-Infinity, swLow=Infinity;
     for(var j=idx-8; j<idx; j++){
