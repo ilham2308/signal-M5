@@ -3,19 +3,23 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20</title>
+<title>XAU/USD M5 EMA 20 + Auto Buy/Sell Signal</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px}
+.bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 6px;gap:4px}
 .info{display:flex;flex-direction:column;min-width:0}
 .row{display:flex;align-items:center;gap:4px}
-.pair{color:#d97706;font-weight:800;font-size:11px}
-.clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:4px}
-.ses{font-size:9px;font-weight:700;color:#059669;margin-top:2px}
+.pair{color:#d97706;font-weight:800;font-size:10.5px}
+.clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:9px;font-weight:700;padding:1px 4px;border-radius:4px}
+.ses{font-size:8.5px;font-weight:700;color:#059669;margin-top:2px}
 .ses.off{color:#6b7280}.ses.hot{color:#dc2626}
-.nav{display:flex;gap:5px;flex-shrink:0}
-.btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px 10px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer}
+.nav{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.sig{padding:5px 7px;border-radius:5px;font-size:10px;font-weight:800;background:#e2e8f0;color:#64748b;border:1px solid #cbd5e1;letter-spacing:0.3px}
+.sig.buy{background:#16a34a;color:#fff;border-color:#15803d;animation:kedip 0.75s infinite}
+.sig.sell{background:#dc2626;color:#fff;border-color:#b91c1c;animation:kedip 0.75s infinite}
+@keyframes kedip{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.25;transform:scale(0.96)}}
+.btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px 8px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer}
 .btn.on{background:#2962ff;color:#fff;border-color:#2962ff}
 .btn.pwr{background:#059669;color:#fff;border-color:#059669}
 .btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}
@@ -37,6 +41,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
     <div id="s" class="ses">Memuat...</div>
   </div>
   <div class="nav">
+    <span id="sig" class="sig" title="Menunggu candle M5 tembus EMA 20 dengan body >= 40%">WAIT</span>
     <button id="b5" class="btn on" onclick="goChart()">M5</button>
     <button id="bp" class="btn" onclick="goPower()">Power</button>
     <button id="bn" class="btn" onclick="goNews()">News</button>
@@ -110,9 +115,41 @@ function goNews(){
   E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
   if(!cF)loadN('1');
 }
+function cekSinyal(){
+  fetch(H+'https://binance.com')
+  .then(function(r){return r.json();})
+  .then(function(k){
+    if(!Array.isArray(k)||k.length<25)return;
+    var mult=2/(20+1),ema=parseFloat(k[0][4]);
+    for(var i=1;i<k.length;i++){
+      ema=(parseFloat(k[i][4])-ema)*mult+ema;
+    }
+    var last=k[k.length-1];
+    var o=parseFloat(last[1]),hi=parseFloat(last[2]),lo=parseFloat(last[3]),cl=parseFloat(last[4]);
+    var range=hi-lo;
+    var bodyPct=range>0?(Math.abs(cl-o)/range):0;
+    var validBody=bodyPct>=0.40;
+    var buySig=(cl>o)&&(o<=ema&&cl>ema)&&validBody;
+    var sellSig=(cl<o)&&(o>=ema&&cl<ema)&&validBody;
+    var el=E('sig');
+    if(buySig){
+      el.className='sig buy';
+      el.innerText='BUY ▲';
+      el.title='BUY Valid! Body: '+Math.round(bodyPct*100)+'% | EMA20: '+ema.toFixed(2);
+    }else if(sellSig){
+      el.className='sig sell';
+      el.innerText='SELL ▼';
+      el.title='SELL Valid! Body: '+Math.round(bodyPct*100)+'% | EMA20: '+ema.toFixed(2);
+    }else{
+      el.className='sig';
+      el.innerText='WAIT';
+      el.title='Body: '+Math.round(bodyPct*100)+'% | EMA20: '+ema.toFixed(2);
+    }
+  }).catch(function(){});
+}
 tick();setInterval(tick,1000);
+cekSinyal();setInterval(cekSinyal,5000);
 var s=D.createElement('sc'+'ript');s.src=H+'s3.'+TV+'/tv.js';s.onload=function(){goChart();};D.body.appendChild(s);
 </script>
 </body>
 </html>
-
