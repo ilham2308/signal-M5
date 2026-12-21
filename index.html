@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 Clean Chart</title>
+<title>XAU/USD M5 EMA 20</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -79,7 +79,13 @@ function goChart(){
     autosize:true,symbol:'OANDA:XAUUSD',interval:'5',timezone:'Asia/Jakarta',
     theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',
     enable_publishing:false,hide_top_toolbar:true,hide_side_toolbar:true,
-    allow_symbol_change:false,save_image:false,container_id:'tv'
+    allow_symbol_change:false,save_image:false,container_id:'tv',
+    studies:['MAExp@tv-basicstudies'],
+    studies_overrides:{
+      'moving average exponential.length':20,
+      'moving average exponential.plot.color':'#2962ff',
+      'moving average exponential.plot.linewidth':2
+    }
   });
 }
 function addW(box,file,cfg){
