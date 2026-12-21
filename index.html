@@ -91,23 +91,26 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
     <div class="sub i"><span>📖 Cara Pakai Scalping M5</span><span>EMA 20 &amp; Open +/-20/30/50</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Arti Tombol Berkedip (BUY &amp; SELL)</div>
+        <div class="itit">1. Arti Tombol Berkedip (Breakout &amp; Retest EMA 20)</div>
         <div class="itxt">Sistem memantau candle M5 terhadap <b>garis biru (EMA 20)</b> otomatis tiap 3 detik:</div>
         <ul class="ilist">
-          <li><span class="badge-g">BUY ▲</span> berkedip jika muncul <b>candle hijau</b> tembus garis biru ke atas, dan <b>minimal setengah badan (body) candle</b> sudah lewat di atas garis biru (ekor tidak dihitung).</li>
-          <li><span class="badge-r">SELL ▼</span> berkedip jika muncul <b>candle merah</b> tembus garis biru ke bawah, dan <b>minimal setengah badan (body) candle</b> sudah lewat di bawah garis biru.</li>
+          <li><span class="badge-g">BUY ▲</span> <b>(Breakout):</b> Candle hijau tembus garis biru ke atas dan minimal 50% badannya berada di atas garis biru.</li>
+          <li><span class="badge-g">BUY 🔥</span> <b>(Retest Kuat):</b> Candle sebelumnya sudah close di atas garis biru, lalu candle berikutnya turun membuat ekor menyentuh/menembus garis biru namun <b>gagal tembus &amp; bertahan/close di atas garis biru</b>.</li>
+          <li><span class="badge-r">SELL ▼ / 🔥</span> <b>(Breakout / Retest Kuat):</b> Kebalikannya, candle merah menembus ke bawah atau ekor atas menyentuh/menembus garis biru lalu gagal tembus &amp; bertahan di bawah garis biru.</li>
         </ul>
         <svg viewBox="0 0 260 80">
-          <line x1="15" y1="42" x2="245" y2="42" stroke="#2962ff" stroke-width="2"/>
-          <text x="18" y="37" font-size="8" font-weight="bold" fill="#2962ff">EMA 20</text>
-          <line x1="85" y1="12" x2="85" y2="68" stroke="#16a34a" stroke-width="1.5"/>
-          <rect x="77" y="20" width="16" height="36" fill="#16a34a" rx="2"/>
-          <text x="98" y="33" font-size="8.5" font-weight="bold" fill="#166534">BUY Berkedip</text>
-          <text x="98" y="49" font-size="7.5" fill="#475569">&ge;50% body di atas</text>
-          <line x1="185" y1="12" x2="185" y2="68" stroke="#dc2626" stroke-width="1.5"/>
-          <rect x="177" y="24" width="16" height="36" fill="#dc2626" rx="2"/>
-          <text x="198" y="54" font-size="8.5" font-weight="bold" fill="#991b1b">SELL Berkedip</text>
-          <text x="198" y="36" font-size="7.5" fill="#475569">&ge;50% body di bawah</text>
+          <line x1="15" y1="45" x2="245" y2="45" stroke="#2962ff" stroke-width="2"/>
+          <text x="18" y="40" font-size="8" font-weight="bold" fill="#2962ff">EMA 20</text>
+          <line x1="70" y1="15" x2="70" y2="65" stroke="#16a34a" stroke-width="1.5"/>
+          <rect x="63" y="22" width="14" height="32" fill="#16a34a" rx="2"/>
+          <line x1="95" y1="12" x2="95" y2="54" stroke="#16a34a" stroke-width="1.5"/>
+          <rect x="88" y="16" width="14" height="22" fill="#16a34a" rx="2"/>
+          <text x="108" y="27" font-size="8" font-weight="bold" fill="#166534">BUY ▲ &amp; BUY 🔥</text>
+          <text x="108" y="38" font-size="7" fill="#475569">Ekor sentuh EMA, close atas</text>
+          <line x1="190" y1="26" x2="190" y2="70" stroke="#dc2626" stroke-width="1.5"/>
+          <rect x="183" y="48" width="14" height="18" fill="#dc2626" rx="2"/>
+          <text x="202" y="60" font-size="8" font-weight="bold" fill="#991b1b">SELL 🔥</text>
+          <text x="202" y="70" font-size="7" fill="#475569">Retest bawah</text>
         </svg>
       </div>
       <div class="icard">
@@ -122,7 +125,7 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
       <div class="icard">
         <div class="itit">3. Langkah Entry Biar Aman (Anti Fake)</div>
         <ol class="ilist">
-          <li><b>Tunggu candle selesai:</b> Jangan langsung klik saat baru kedip; tunggu waktu 5 menit candle tutup (<i>close</i>) dan tombol tetap berkedip.</li>
+          <li><b>Tunggu candle selesai:</b> Jangan langsung klik saat baru kedip; tunggu waktu 5 menit candle tutup (<i>close</i>) dan tombol tetap berkedip (terutama saat muncul <b>BUY 🔥</b> atau <b>SELL 🔥</b>).</li>
           <li><b>Cek tombol Power:</b> Pastikan jarum menunjukkan <b>Beli / Beli Kuat</b> (untuk BUY) atau <b>Jual / Jual Kuat</b> (untuk SELL).</li>
           <li><b>Cek tombol News:</b> Hindari entry 15 menit sebelum &amp; sesudah berita <b>🔴 Kuat (USD)</b> karena harga bisa loncat liar.</li>
         </ol>
@@ -130,7 +133,7 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
       <div class="icard">
         <div class="itit">4. Aturan SL, TP &amp; Jam Main (WIB)</div>
         <ul class="ilist">
-          <li><b>SL &amp; TP:</b> Taruh SL di balik ekor candle pemicu (<b>20–30 pips</b>) dan ambil TP cepat (<b>20–40 pips</b>).</li>
+          <li><b>SL &amp; TP:</b> Taruh SL di balik ekor candle pemicu/retest (<b>20–30 pips</b>) dan ambil TP cepat (<b>20–40 pips</b>).</li>
           <li><b>Jam Bagus:</b> <b>14.00–19.00</b> (Sesi London) &amp; <b>19.00–23.00</b> (London+NY). Hati-hati sinyal palsu di jam Asia (06.00–14.00).</li>
         </ul>
       </div>
@@ -295,19 +298,40 @@ function updateOpenBar(){
 function cekSinyal(){
   getKlines('&interval=5m&limit=60').then(function(k){
     if(!Array.isArray(k) || k.length<25) return;
-    var mult=2/(20+1), ema=parseFloat(k[0][4]);
+    var mult=2/(20+1), ema=parseFloat(k[0][4]), prevEma=ema;
     for(var i=1; i<k.length; i++){
+      if(i===k.length-1) prevEma=ema;
       ema=(parseFloat(k[i][4])-ema)*mult+ema;
     }
-    var last=k[k.length-1], o=parseFloat(last[1]), cl=parseFloat(last[4]), midBody=(o+cl)/2;
+    var prev=k[k.length-2], pCl=parseFloat(prev[4]);
+    var last=k[k.length-1], o=parseFloat(last[1]), hi=parseFloat(last[2]), lo=parseFloat(last[3]), cl=parseFloat(last[4]);
+    var midBody=(o+cl)/2;
     curPrice=cl;
-    var buySig=(cl>o)&&(o<=ema)&&(midBody>=ema);
-    var sellSig=(cl<o)&&(o>=ema)&&(midBody<=ema);
+
+    var buyBreak=(cl>o)&&(o<=ema)&&(midBody>=ema);
+    var buyRetest=(pCl>prevEma)&&(lo<=ema)&&(cl>ema);
+    var buyStrong=buyRetest||(buyBreak&&(pCl>prevEma));
+
+    var sellBreak=(cl<o)&&(o>=ema)&&(midBody<=ema);
+    var sellRetest=(pCl<prevEma)&&(hi>=ema)&&(cl<ema);
+    var sellStrong=sellRetest||(sellBreak&&(pCl<prevEma));
+
     var elB=E('sigB'), elS=E('sigS');
-    if(buySig){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
-    else{ elB.className='sig b-off'; elB.innerText='BUY'; }
-    if(sellSig){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
-    else{ elS.className='sig s-off'; elS.innerText='SELL'; }
+    if(buyBreak || buyRetest){
+      elB.className='sig b-on';
+      elB.innerText=buyStrong ? 'BUY 🔥' : 'BUY ▲';
+    } else {
+      elB.className='sig b-off';
+      elB.innerText='BUY';
+    }
+
+    if(sellBreak || sellRetest){
+      elS.className='sig s-on';
+      elS.innerText=sellStrong ? 'SELL 🔥' : 'SELL ▼';
+    } else {
+      elS.className='sig s-off';
+      elS.innerText='SELL';
+    }
     updateOpenBar();
   }).catch(function(){
     updateOpenBar();
