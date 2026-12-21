@@ -31,8 +31,8 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px 6px;border-radius:5px;font-size:9.5px;font-weight:700;cursor:pointer}
 .btn.on{background:#2962ff;color:#fff;border-color:#2962ff}.btn.pwr{background:#059669;color:#fff;border-color:#059669}
 .btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}.btn.inf{background:#d97706;color:#fff;border-color:#d97706}
-.main{flex:1;width:100%;height:calc(100vh - 92px);display:flex;flex-direction:column}
-#tv,#pw,#nw,#iw{width:100%;height:100%}#pw,#nw,#iw{display:none;flex-direction:column}
+.main{flex:1;width:100%;height:calc(100vh - 92px);min-height:300px;display:flex;flex-direction:column;position:relative}
+#tv,#pw,#nw,#iw{width:100%;height:100%;flex:1}#pw,#nw,#iw{display:none;flex-direction:column}
 .sub{padding:6px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
 .sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
@@ -116,7 +116,7 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
           <li><b>OP (Open Hari Ini):</b> Otomatis terisi tiap ganti hari, atau ketuk <b>OP:...✎</b> untuk samakan persis dengan harga Open di broker kamu.</li>
           <li><b>Strip Biru (+20 / +30 / +50):</b> Target kenaikan dari harga Open hari ini.</li>
           <li><b>Strip Hitam (-20 / -30 / -50):</b> Target penurunan dari harga Open hari ini.</li>
-          <li><b>Kedip Hanya Saat Dekat (&plusmn;1 Poin):</b> Setiap level di atas <b>hanya berkedip jika harga sudah berada di jarak &plusmn;1 poin</b> dari angka target tersebut (jika masih jauh atau sudah terlewat jauh, tidak berkedip agar mata tidak pusing).</li>
+          <li><b>Kedip Hanya Saat Dekat (&plusmn;1 Poin):</b> Setiap level di atas <b>hanya berkedip jika harga sudah berada di jarak &plusmn;1 poin</b> dari angka target tersebut.</li>
         </ul>
       </div>
       <div class="icard">
@@ -137,18 +137,19 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
     </div>
   </div>
 </div>
+<script type="text/javascript" src="https://tradingview.com"></script>
 <script>
 var cF='', pL=false, tvInit=false, curPrice=0;
-var D=document, H='https://', TV='tradingview.com';
+var D=document;
 var EP1='https://binance.com';
-var EP2='data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT';
+var EP2='https://binance.vision';
 
 function E(i){ return D.getElementById(i); }
 
 function getKlines(q){
-  return fetch(H+EP1+q)
-    .then(function(r){ if(!r.ok) throw new Error('EP1 fail'); return r.json(); })
-    .catch(function(){ return fetch(H+EP2+q).then(function(r){ return r.json(); }); });
+  return fetch(EP1+q)
+    .then(function(r){ if(!r.ok) throw new Error('EP1'); return r.json(); })
+    .catch(function(){ return fetch(EP2+q).then(function(r){ return r.json(); }); });
 }
 
 function todayKey(){
@@ -216,7 +217,7 @@ function goChart(){
   E('b5').className='btn on';
   var el=E('tv');
   el.style.display='block';
-  if(!tvInit){
+  if(!tvInit && typeof TradingView !== 'undefined'){
     tvInit=true;
     new TradingView.widget({
       autosize:true,
@@ -248,7 +249,7 @@ function addW(box, file, cfg){
   var c=D.createElement('div'); c.className='tradingview-widget-container'; c.style.cssText='width:100%;height:100%';
   var w=D.createElement('div'); w.className='tradingview-widget-container__widget'; c.appendChild(w);
   var sc=D.createElement('script'); sc.type='text/javascript'; sc.async=true;
-  sc.src=H+'s3.'+TV+'/external-embedding/'+file; sc.innerHTML=JSON.stringify(cfg);
+  sc.src='https://tradingview.com; sc.innerHTML=JSON.stringify(cfg);
   c.appendChild(sc); el.appendChild(c);
 }
 
@@ -316,11 +317,8 @@ tick();
 setInterval(tick, 1000);
 cekSinyal();
 setInterval(cekSinyal, 3000);
-
-var s=D.createElement('script');
-s.src=H+'s3.'+TV+'/tv.js';
-s.onload=function(){ goChart(); };
-D.body.appendChild(s);
+window.addEventListener('load', goChart);
+goChart();
 </script>
 </body>
 </html>
