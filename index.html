@@ -37,7 +37,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
 .sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
 .sub.i{background:#fffbeb;color:#92400e;border-bottom:1px solid #fde68a}
-.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151}
+.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer}
 .fbtn.r{background:#dc2626;color:#fff}.fbtn.a{background:#374151;color:#fff}
 #pbox,#nbox{flex:1;width:100%}
 .igrid{padding:10px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;background:#f8fafc;flex:1}
@@ -87,8 +87,6 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
     <div class="sub n"><span id="tgl">Tanggal</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">🔴 Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div>
     <div id="nbox"></div>
   </div>
-<!-- BATAS BAGIAN 1 -->
-<!-- MULAI BAGIAN 2 -->
   <div id="iw">
     <div class="sub i"><span>📖 Cara Pakai Scalping M5</span><span>EMA 20 &amp; Open +/-20/30/50</span></div>
     <div class="igrid">
@@ -140,107 +138,189 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
   </div>
 </div>
 <script>
-var cF='',pL=false,D=document,H='https://',TV='tradingview.com';
+var cF='', pL=false, tvInit=false, curPrice=0;
+var D=document, H='https://', TV='tradingview.com';
 var EP1='https://binance.com';
 var EP2='data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT';
-function E(i){return D.getElementById(i);}
+
+function E(i){ return D.getElementById(i); }
+
 function getKlines(q){
-  return fetch(H+EP1+q).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch(H+EP2+q).then(function(r){return r.json();});});
+  return fetch(H+EP1+q)
+    .then(function(r){ if(!r.ok) throw new Error('EP1 fail'); return r.json(); })
+    .catch(function(){ return fetch(H+EP2+q).then(function(r){ return r.json(); }); });
 }
+
 function todayKey(){
   return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 }
-function dekat(harga,target){
-  return harga>0&&Math.abs(harga-target)<=1.0;
+
+function dekat(harga, target){
+  return harga > 0 && Math.abs(harga - target) <= 1.0;
 }
+
 function renderOpenLevels(op){
-  var up20=op+20,up30=op+30,up50=op+50;
-  var dn20=op-20,dn30=op-30,dn50=op-50;
-  E('uo').innerText=op.toFixed(1);E('do').innerText=op.toFixed(1);
-  var eu2=E('u20'),eu3=E('u30'),eu5=E('u50');
-  var ed2=E('d20'),ed3=E('d30'),ed5=E('d50');
-  eu2.innerText=up20.toFixed(1);eu3.innerText=up30.toFixed(1);eu5.innerText=up50.toFixed(1);
-  ed2.innerText=dn20.toFixed(1);ed3.innerText=dn30.toFixed(1);ed5.innerText=dn50.toFixed(1);
-  eu2.className=dekat(curPrice,up20)?'up hit-u':'up';
-  eu3.className=dekat(curPrice,up30)?'up hit-u':'up';
-  eu5.className=dekat(curPrice,up50)?'up hit-u':'up';
-  ed2.className=dekat(curPrice,dn20)?'lv20 hit-d':'lv20';
-  ed3.className=dekat(curPrice,dn30)?'lv30 hit-d':'lv30';
-  ed5.className=dekat(curPrice,dn50)?'lv50 hit-d':'lv50';
+  var up20=op+20, up30=op+30, up50=op+50;
+  var dn20=op-20, dn30=op-30, dn50=op-50;
+  E('uo').innerText=op.toFixed(1);
+  E('do').innerText=op.toFixed(1);
+  var eu2=E('u20'), eu3=E('u30'), eu5=E('u50');
+  var ed2=E('d20'), ed3=E('d30'), ed5=E('d50');
+  eu2.innerText=up20.toFixed(1); eu3.innerText=up30.toFixed(1); eu5.innerText=up50.toFixed(1);
+  ed2.innerText=dn20.toFixed(1); ed3.innerText=dn30.toFixed(1); ed5.innerText=dn50.toFixed(1);
+  eu2.className = dekat(curPrice, up20) ? 'up hit-u' : 'up';
+  eu3.className = dekat(curPrice, up30) ? 'up hit-u' : 'up';
+  eu5.className = dekat(curPrice, up50) ? 'up hit-u' : 'up';
+  ed2.className = dekat(curPrice, dn20) ? 'lv20 hit-d' : 'lv20';
+  ed3.className = dekat(curPrice, dn30) ? 'lv30 hit-d' : 'lv30';
+  ed5.className = dekat(curPrice, dn50) ? 'lv50 hit-d' : 'lv50';
 }
+
 function setOpenManual(){
-  var val=prompt('Masukkan harga OPEN hari ini dari broker kamu (contoh: 3652).\nKosongkan lalu OK untuk kembali ke mode otomatis:');
-  if(val===null)return;
-  var clean=val.trim().replace(',','.');
-  if(clean===''){
+  var val = prompt('Masukkan harga OPEN hari ini dari broker kamu (contoh: 3652).\nKosongkan lalu OK untuk kembali ke mode otomatis:');
+  if(val === null) return;
+  var clean = val.trim().replace(',', '.');
+  if(clean === ''){
     localStorage.removeItem('xau_man_open');
     localStorage.removeItem('xau_man_date');
-    cekSinyal();return;
+    cekSinyal();
+    return;
   }
-  var num=parseFloat(clean);
-  if(!isNaN(num)&&num>0){
-    localStorage.setItem('xau_man_open',num);
-    localStorage.setItem('xau_man_date',todayKey());
+  var num = parseFloat(clean);
+  if(!isNaN(num) && num > 0){
+    localStorage.setItem('xau_man_open', num);
+    localStorage.setItem('xau_man_date', todayKey());
     renderOpenLevels(num);
   }
 }
+
 function tick(){
   var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
-  var h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),w=d.getDay();
+  var h=d.getHours(), m=d.getMinutes(), s=d.getSeconds(), w=d.getDay();
   E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
-  var b=E('s');b.className='ses';
-  if((w===6&&h>=4)||w===0||(w===1&&h<5)){b.innerText='⏸️ Tutup';b.classList.add('off');return;}
-  if(h>=19&&h<23){b.innerText='🔥 Ldn+NY';b.classList.add('hot');}
-  else if(h>=14&&h<19){b.innerText='🟢 London';}
-  else if(h>=23||h<4){b.innerText='🔵 Sesi NY';}
-  else if(h>=6&&h<14){b.innerText='🟡 Asia';}
-  else{b.innerText='⚪ Spread';b.classList.add('off');}
+  var b=E('s'); b.className='ses';
+  if((w===6&&h>=4)||w===0||(w===1&&h<5)){ b.innerText='⏸️ Tutup'; b.classList.add('off'); return; }
+  if(h>=19&&h<23){ b.innerText='🔥 Ldn+NY'; b.classList.add('hot'); }
+  else if(h>=14&&h<19){ b.innerText='🟢 London'; }
+  else if(h>=23||h<4){ b.innerText='🔵 Sesi NY'; }
+  else if(h>=6&&h<14){ b.innerText='🟡 Asia'; }
+  else{ b.innerText='⚪ Spread'; b.classList.add('off'); }
 }
 function hideAll(){
-  ['b5','bp','bn','bi'].forEach(function(i){E(i).className='btn';});
-  ['tv','pw','nw','iw'].forEach(function(i){E(i).style.display='none';});
+  ['b5','bp','bn','bi'].forEach(function(i){ E(i).className='btn'; });
+  ['tv','pw','nw','iw'].forEach(function(i){ E(i).style.display='none'; });
 }
+
 function goChart(){
-  hideAll();E('b5').className='btn on';
-  var el=E('tv');el.style.display='block';el.innerHTML='';
-  new TradingView.widget({autosize:true,symbol:'OANDA:XAUUSD',interval:'5',timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,container_id:'tv',studies:[{id:'MAExp@tv-basicstudies',inputs:{length:20}}],studies_overrides:{'moving average exponential.length':20,'moving average exponential.plot.color':'#2962ff','moving average exponential.plot.linewidth':2}});
+  hideAll();
+  E('b5').className='btn on';
+  var el=E('tv');
+  el.style.display='block';
+  if(!tvInit){
+    tvInit=true;
+    new TradingView.widget({
+      autosize:true,
+      symbol:'OANDA:XAUUSD',
+      interval:'5',
+      timezone:'Asia/Jakarta',
+      theme:'light',
+      style:'1',
+      locale:'id',
+      toolbar_bg:'#f1f3f6',
+      enable_publishing:false,
+      hide_top_toolbar:true,
+      hide_side_toolbar:true,
+      allow_symbol_change:false,
+      save_image:false,
+      container_id:'tv',
+      studies:[{id:'MAExp@tv-basicstudies',inputs:{length:20}}],
+      studies_overrides:{
+        'moving average exponential.length':20,
+        'moving average exponential.plot.color':'#2962ff',
+        'moving average exponential.plot.linewidth':2
+      }
+    });
+  }
 }
-function addW(box,file,cfg){
-  var el=E(box);el.innerHTML='';
-  var c=D.createElement('div');c.className='tradingview-widget-container';c.style.cssText='width:100%;height:100%';
-  var w=D.createElement('div');w.className='tradingview-widget-container__widget';c.appendChild(w);
-  var sc=D.createElement('script');sc.type='text/javascript';sc.async=true;
-  sc.src=H+'s3.'+TV+'/external-embedding/'+file;sc.innerHTML=JSON.stringify(cfg);c.appendChild(sc);el.appendChild(c);
+
+function addW(box, file, cfg){
+  var el=E(box); el.innerHTML='';
+  var c=D.createElement('div'); c.className='tradingview-widget-container'; c.style.cssText='width:100%;height:100%';
+  var w=D.createElement('div'); w.className='tradingview-widget-container__widget'; c.appendChild(w);
+  var sc=D.createElement('script'); sc.type='text/javascript'; sc.async=true;
+  sc.src=H+'s3.'+TV+'/external-embedding/'+file; sc.innerHTML=JSON.stringify(cfg);
+  c.appendChild(sc); el.appendChild(c);
 }
-function goPower(){hideAll();E('bp').className='btn pwr';E('pw').style.display='flex';if(!pL){pL=true;addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'});}}
-function loadN(imp){E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';if(cF===imp)return;cF=imp;addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});}
-function goNews(){hideAll();E('bn').className='btn nws';E('nw').style.display='flex';E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});if(!cF)loadN('1');}
-function goInfo(){hideAll();E('bi').className='btn inf';E('iw').style.display='flex';}
-var curPrice=0;
-function cekSinyal(){
-  getKlines('&interval=5m&limit=60').then(function(k){
-    if(!Array.isArray(k)||k.length<25)return;
-    var mult=2/(20+1),ema=parseFloat(k[0][4]);
-    for(var i=1;i<k.length;i++){ema=(parseFloat(k[i][4])-ema)*mult+ema;}
-    var last=k[k.length-1],o=parseFloat(last[1]),cl=parseFloat(last[4]),midBody=(o+cl)/2;
-    curPrice=cl;
-    var buySig=(cl>o)&&(o<=ema)&&(midBody>=ema),sellSig=(cl<o)&&(o>=ema)&&(midBody<=ema);
-    var elB=E('sigB'),elS=E('sigS');
-    if(buySig){elB.className='sig b-on';elB.innerText='BUY ▲';}else{elB.className='sig b-off';elB.innerText='BUY';}
-    if(sellSig){elS.className='sig s-on';elS.innerText='SELL ▼';}else{elS.className='sig s-off';elS.innerText='SELL';}
-  }).catch(function(){});
-  var manOp=localStorage.getItem('xau_man_open'),manDt=localStorage.getItem('xau_man_date');
-  if(manOp&&manDt===todayKey()){
+
+function goPower(){
+  hideAll(); E('bp').className='btn pwr'; E('pw').style.display='flex';
+  if(!pL){
+    pL=true;
+    addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'});
+  }
+}
+
+function loadN(imp){
+  E('fh').className=imp==='1'?'fbtn r':'fbtn';
+  E('fa').className=imp!=='1'?'fbtn a':'fbtn';
+  if(cF===imp) return;
+  cF=imp;
+  addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
+}
+
+function goNews(){
+  hideAll(); E('bn').className='btn nws'; E('nw').style.display='flex';
+  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+  if(!cF) loadN('1');
+}
+
+function goInfo(){
+  hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
+}
+
+function updateOpenBar(){
+  var manOp=localStorage.getItem('xau_man_open'), manDt=localStorage.getItem('xau_man_date');
+  if(manOp && manDt===todayKey()){
     renderOpenLevels(parseFloat(manOp));
-  }else{
+  } else {
     getKlines('&interval=1d&limit=1').then(function(d){
-      if(!Array.isArray(d)||!d.length)return;
+      if(!Array.isArray(d) || !d.length) return;
       renderOpenLevels(parseFloat(d[0][1]));
     }).catch(function(){});
   }
 }
-tick();setInterval(tick,1000);cekSinyal();setInterval(cekSinyal,3000);
-var s=D.createElement('script');s.src=H+'s3.'+TV+'/tv.js';s.onload=function(){goChart();};D.body.appendChild(s);
+
+function cekSinyal(){
+  getKlines('&interval=5m&limit=60').then(function(k){
+    if(!Array.isArray(k) || k.length<25) return;
+    var mult=2/(20+1), ema=parseFloat(k[0][4]);
+    for(var i=1; i<k.length; i++){
+      ema=(parseFloat(k[i][4])-ema)*mult+ema;
+    }
+    var last=k[k.length-1], o=parseFloat(last[1]), cl=parseFloat(last[4]), midBody=(o+cl)/2;
+    curPrice=cl;
+    var buySig=(cl>o)&&(o<=ema)&&(midBody>=ema);
+    var sellSig=(cl<o)&&(o>=ema)&&(midBody<=ema);
+    var elB=E('sigB'), elS=E('sigS');
+    if(buySig){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
+    else{ elB.className='sig b-off'; elB.innerText='BUY'; }
+    if(sellSig){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
+    else{ elS.className='sig s-off'; elS.innerText='SELL'; }
+    updateOpenBar();
+  }).catch(function(){
+    updateOpenBar();
+  });
+}
+
+tick();
+setInterval(tick, 1000);
+cekSinyal();
+setInterval(cekSinyal, 3000);
+
+var s=D.createElement('script');
+s.src=H+'s3.'+TV+'/tv.js';
+s.onload=function(){ goChart(); };
+D.body.appendChild(s);
 </script>
 </body>
 </html>
