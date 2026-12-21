@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + Hybrid Daily Open</title>
+<title>XAU/USD M5 EMA 20 + Daily +/-20/30/50</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 .bar{height:44px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px}
-.ubar{height:24px;background:#1e3a8a;color:#f8fafc;display:flex;align-items:center;justify-content:space-around;padding:0 6px;font-size:9px;font-weight:700;font-family:monospace;border-bottom:1px solid #172554}
-.ubar b{color:#fde047;font-size:9.5px}.ubar .up{color:#86efac}
-.ubar .hit-u{background:#16a34a;color:#fff;padding:1px 4px;border-radius:3px;animation:kedip .8s infinite}
-.dbar{height:24px;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:space-around;padding:0 6px;font-size:9px;font-weight:700;font-family:monospace;border-bottom:1px solid #1e293b}
-.dbar b{color:#fbbf24;font-size:9.5px}.dbar .lv30{color:#38bdf8}.dbar .lv50{color:#f87171}
-.dbar .hit-d{background:#dc2626;color:#fff;padding:1px 4px;border-radius:3px;animation:kedip .8s infinite}
-.ubar span,.dbar span{display:flex;align-items:center;gap:3px}
+.ubar{height:24px;background:#1e3a8a;color:#f8fafc;display:flex;align-items:center;justify-content:space-between;padding:0 5px;font-size:8.5px;font-weight:700;font-family:monospace;border-bottom:1px solid #172554}
+.ubar b{color:#fde047;font-size:9px}.ubar .up{color:#86efac}
+.ubar .hit-u{background:#16a34a;color:#fff;padding:1px 3px;border-radius:3px;animation:kedip .8s infinite}
+.dbar{height:24px;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:space-between;padding:0 5px;font-size:8.5px;font-weight:700;font-family:monospace;border-bottom:1px solid #1e293b}
+.dbar b{color:#fbbf24;font-size:9px}.dbar .lv20{color:#a5f3fc}.dbar .lv30{color:#38bdf8}.dbar .lv50{color:#f87171}
+.dbar .hit-d{background:#dc2626;color:#fff;padding:1px 3px;border-radius:3px;animation:kedip .8s infinite}
+.ubar span,.dbar span{display:flex;align-items:center;gap:2px}
 .ed{cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.5);padding:1px 2px}
 .info{display:flex;flex-direction:column;min-width:0}
 .row{display:flex;align-items:center;gap:3px}
@@ -66,14 +66,16 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
   </div>
 </div>
 <div class="ubar">
-  <span class="ed" onclick="setOpenManual()" title="Ketuk untuk ubah angka Open sesuai broker">OPEN 1D: <b id="uo">Memuat</b> ✎</span>
-  <span>+30: <b id="u30" class="up">--</b></span>
-  <span>+50: <b id="u50" class="up">--</b></span>
+  <span class="ed" onclick="setOpenManual()" title="Ketuk untuk ubah angka Open sesuai broker">OP:<b id="uo">--</b>✎</span>
+  <span>+20:<b id="u20" class="up">--</b></span>
+  <span>+30:<b id="u30" class="up">--</b></span>
+  <span>+50:<b id="u50" class="up">--</b></span>
 </div>
 <div class="dbar">
-  <span class="ed" onclick="setOpenManual()" title="Ketuk untuk ubah angka Open sesuai broker">OPEN 1D: <b id="do">Memuat</b> ✎</span>
-  <span>-30: <b id="d30" class="lv30">--</b></span>
-  <span>-50: <b id="d50" class="lv50">--</b></span>
+  <span class="ed" onclick="setOpenManual()" title="Ketuk untuk ubah angka Open sesuai broker">OP:<b id="do">--</b>✎</span>
+  <span>-20:<b id="d20" class="lv20">--</b></span>
+  <span>-30:<b id="d30" class="lv30">--</b></span>
+  <span>-50:<b id="d50" class="lv50">--</b></span>
 </div>
 <div class="main">
   <div id="tv"></div>
@@ -88,7 +90,7 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
 <!-- BATAS BAGIAN 1 -->
 <!-- MULAI BAGIAN 2 -->
   <div id="iw">
-    <div class="sub i"><span>📖 Cara Pakai Scalping M5</span><span>EMA 20 &amp; Open 1D</span></div>
+    <div class="sub i"><span>📖 Cara Pakai Scalping M5</span><span>EMA 20 &amp; Open +/-20/30/50</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Arti Tombol Berkedip (BUY &amp; SELL)</div>
@@ -111,10 +113,12 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
         </svg>
       </div>
       <div class="icard">
-        <div class="itit">2. Strip Biru &amp; Hitam (Otomatis + Bisa Ketik Manual)</div>
+        <div class="itit">2. Strip Biru &amp; Hitam (+/-20, +/-30, +/-50)</div>
         <ul class="ilist">
-          <li><b>Otomatis Tiap Hari:</b> Angka <b>OPEN 1D</b> otomatis terisi dan reset tiap ganti hari, lengkap dengan hitungan <b>+30/+50</b> (strip biru) dan <b>-30/-50</b> (strip hitam).</li>
-          <li><b>Samakan dengan Broker (Tap ✎):</b> Ketuk tulisan <b>OPEN 1D ✎</b> jika ingin memasukkan harga Open persis dari broker kamu (misal ketik <b>3652</b>). Kosongkan input lalu OK jika ingin kembali ke mode otomatis.</li>
+          <li><b>OP (Open Hari Ini):</b> Otomatis terisi tiap ganti hari, atau ketuk <b>OP:...✎</b> untuk samakan persis dengan harga Open di broker kamu.</li>
+          <li><b>Strip Biru (+20 / +30 / +50):</b> Target kenaikan dari harga Open hari ini.</li>
+          <li><b>Strip Hitam (-20 / -30 / -50):</b> Target penurunan dari harga Open hari ini.</li>
+          <li><b>Kedip Hanya Saat Dekat (&plusmn;1 Poin):</b> Setiap level di atas <b>hanya berkedip jika harga sudah berada di jarak &plusmn;1 poin</b> dari angka target tersebut (jika masih jauh atau sudah terlewat jauh, tidak berkedip agar mata tidak pusing).</li>
         </ul>
       </div>
       <div class="icard">
@@ -146,16 +150,23 @@ function getKlines(q){
 function todayKey(){
   return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
 }
+function dekat(harga,target){
+  return harga>0&&Math.abs(harga-target)<=1.0;
+}
 function renderOpenLevels(op){
-  var up30=op+30,up50=op+50,dn30=op-30,dn50=op-50;
-  E('uo').innerText=op.toFixed(2);E('do').innerText=op.toFixed(2);
-  var eu3=E('u30'),eu5=E('u50'),ed3=E('d30'),ed5=E('d50');
-  eu3.innerText=up30.toFixed(2);eu5.innerText=up50.toFixed(2);
-  ed3.innerText=dn30.toFixed(2);ed5.innerText=dn50.toFixed(2);
-  eu3.className=(curPrice>0&&curPrice>=up30)?'up hit-u':'up';
-  eu5.className=(curPrice>0&&curPrice>=up50)?'up hit-u':'up';
-  ed3.className=(curPrice>0&&curPrice<=dn30)?'lv30 hit-d':'lv30';
-  ed5.className=(curPrice>0&&curPrice<=dn50)?'lv50 hit-d':'lv50';
+  var up20=op+20,up30=op+30,up50=op+50;
+  var dn20=op-20,dn30=op-30,dn50=op-50;
+  E('uo').innerText=op.toFixed(1);E('do').innerText=op.toFixed(1);
+  var eu2=E('u20'),eu3=E('u30'),eu5=E('u50');
+  var ed2=E('d20'),ed3=E('d30'),ed5=E('d50');
+  eu2.innerText=up20.toFixed(1);eu3.innerText=up30.toFixed(1);eu5.innerText=up50.toFixed(1);
+  ed2.innerText=dn20.toFixed(1);ed3.innerText=dn30.toFixed(1);ed5.innerText=dn50.toFixed(1);
+  eu2.className=dekat(curPrice,up20)?'up hit-u':'up';
+  eu3.className=dekat(curPrice,up30)?'up hit-u':'up';
+  eu5.className=dekat(curPrice,up50)?'up hit-u':'up';
+  ed2.className=dekat(curPrice,dn20)?'lv20 hit-d':'lv20';
+  ed3.className=dekat(curPrice,dn30)?'lv30 hit-d':'lv30';
+  ed5.className=dekat(curPrice,dn50)?'lv50 hit-d':'lv50';
 }
 function setOpenManual(){
   var val=prompt('Masukkan harga OPEN hari ini dari broker kamu (contoh: 3652).\nKosongkan lalu OK untuk kembali ke mode otomatis:');
