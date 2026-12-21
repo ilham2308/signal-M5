@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>XAU/USD M5 Clean Chart</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px}
+.info{display:flex;flex-direction:column;min-width:0}
+.row{display:flex;align-items:center;gap:4px}
+.pair{color:#d97706;font-weight:800;font-size:11px}
+.clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:4px}
+.ses{font-size:9px;font-weight:700;color:#059669;margin-top:2px}
+.ses.off{color:#6b7280}.ses.hot{color:#dc2626}
+.nav{display:flex;gap:5px;flex-shrink:0}
+.btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px 10px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer}
+.btn.on{background:#2962ff;color:#fff;border-color:#2962ff}
+.btn.pwr{background:#059669;color:#fff;border-color:#059669}
+.btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}
+.main{flex:1;width:100%;height:calc(100vh - 46px);display:flex;flex-direction:column}
+#tv,#pw,#nw{width:100%;height:100%}
+#pw,#nw{display:none;flex-direction:column}
+.sub{padding:6px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
+.sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
+.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151}
+.fbtn.r{background:#dc2626;color:#fff}.fbtn.a{background:#374151;color:#fff}
+#pbox,#nbox{flex:1;width:100%}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="info">
+    <div class="row"><span class="pair">XAU/USD • M5</span><span id="c" class="clk">--:--:--</span></div>
+    <div id="s" class="ses">Memuat...</div>
+  </div>
+  <div class="nav">
+    <button id="b5" class="btn on" onclick="goChart()">M5</button>
+    <button id="bp" class="btn" onclick="goPower()">Power</button>
+    <button id="bn" class="btn" onclick="goNews()">News</button>
+  </div>
+</div>
+<div class="main">
+  <div id="tv"></div>
+  <div id="pw">
+    <div class="sub p"><span>⚖️ Buyer vs Seller (M5)</span><span>Real-Time</span></div>
+    <div id="pbox"></div>
+  </div>
+  <div id="nw">
+    <div class="sub n"><span id="tgl">Tanggal</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">🔴 Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div>
+    <div id="nbox"></div>
+  </div>
+</div>
+<script>
+var cF='',pL=false,D=document,H='https://',TV='tradingview.com';
+function E(i){return D.getElementById(i);}
+function tick(){
+  var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
+  var h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),w=d.getDay();
+  E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  var b=E('s');b.className='ses';
+  if((w===6&&h>=4)||w===0||(w===1&&h<5)){b.innerText='⏸️ Market Tutup';b.classList.add('off');return;}
+  if(h>=19&&h<23){b.innerText='🔥 London+NY';b.classList.add('hot');}
+  else if(h>=14&&h<19){b.innerText='🟢 Sesi London';}
+  else if(h>=23||h<4){b.innerText='🔵 Sesi NY';}
+  else if(h>=6&&h<14){b.innerText='🟡 Sesi Asia';}
+  else{b.innerText='⚪ Spread Lebar';b.classList.add('off');}
+}
+function hideAll(){
+  ['b5','bp','bn'].forEach(function(i){E(i).className='btn';});
+  ['tv','pw','nw'].forEach(function(i){E(i).style.display='none';});
+}
+function goChart(){
+  hideAll();E('b5').className='btn on';
+  var el=E('tv');el.style.display='block';el.innerHTML='';
+  new TradingView.widget({
+    autosize:true,symbol:'OANDA:XAUUSD',interval:'5',timezone:'Asia/Jakarta',
+    theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',
+    enable_publishing:false,hide_top_toolbar:true,hide_side_toolbar:true,
+    allow_symbol_change:false,save_image:false,container_id:'tv'
+  });
+}
+function addW(box,file,cfg){
+  var el=E(box);el.innerHTML='';
+  var c=D.createElement('div');c.className='tradingview-widget-container';c.style.cssText='width:100%;height:100%';
+  var w=D.createElement('div');w.className='tradingview-widget-container__widget';c.appendChild(w);
+  var sc=D.createElement('sc'+'ript');sc.type='text/javascript';sc.async=true;
+  sc.src=H+'s3.'+TV+'/external-embedding/'+file;
+  sc.innerHTML=JSON.stringify(cfg);c.appendChild(sc);el.appendChild(c);
+}
+function goPower(){
+  hideAll();E('bp').className='btn pwr';E('pw').style.display='flex';
+  if(!pL){pL=true;addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'});}
+}
+function loadN(imp){
+  E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';
+  if(cF===imp)return;cF=imp;
+  addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
+}
+function goNews(){
+  hideAll();E('bn').className='btn nws';E('nw').style.display='flex';
+  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+  if(!cF)loadN('1');
+}
+tick();setInterval(tick,1000);
+var s=D.createElement('sc'+'ript');s.src=H+'s3.'+TV+'/tv.js';s.onload=function(){goChart();};D.body.appendChild(s);
+</script>
+</body>
+</html>
