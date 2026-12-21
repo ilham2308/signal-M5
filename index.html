@@ -139,17 +139,16 @@ svg{width:100%;height:84px;background:#f8fafc;border-radius:6px;border:1px solid
 </div>
 <script>
 var cF='', pL=false, tvInit=false, curPrice=0;
-var D=document, H='https://';
-var TV_HOST='https://tradingview.com';
+var D=document;
 var EP1='https://binance.com';
-var EP2='data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT';
+var EP2='https://binance.vision';
 
 function E(i){ return D.getElementById(i); }
 
 function getKlines(q){
-  return fetch(H+EP1+q)
+  return fetch(EP1+q)
     .then(function(r){ if(!r.ok) throw new Error('EP1'); return r.json(); })
-    .catch(function(){ return fetch(H+EP2+q).then(function(r){ return r.json(); }); });
+    .catch(function(){ return fetch(EP2+q).then(function(r){ return r.json(); }); });
 }
 
 function todayKey(){
@@ -249,7 +248,7 @@ function addW(box, file, cfg){
   var c=D.createElement('div'); c.className='tradingview-widget-container'; c.style.cssText='width:100%;height:100%';
   var w=D.createElement('div'); w.className='tradingview-widget-container__widget'; c.appendChild(w);
   var sc=D.createElement('script'); sc.type='text/javascript'; sc.async=true;
-  sc.src=H+TV_HOST+'/external-embedding/'+file;
+  sc.src='https://tradingview.com;
   sc.innerHTML=JSON.stringify(cfg);
   c.appendChild(sc); el.appendChild(c);
 }
@@ -320,7 +319,7 @@ cekSinyal();
 setInterval(cekSinyal, 3000);
 
 var s=D.createElement('script');
-s.src=H+TV_HOST+'/tv.js';
+s.src='https://tradingview.com';
 s.onload=function(){ goChart(); };
 D.body.appendChild(s);
 </script>
