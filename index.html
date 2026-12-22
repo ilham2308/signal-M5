@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 Pro</title>
+<title>XAU/USD M5 EMA 20 + RBR/DBD Pro</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -57,11 +57,11 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller M5</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Panduan Sinyal M5 & Jarak EMA 20</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>EMA 20 + RBR/DBD & Pattern M5</span><span>Confirmed Close</span></div>
     <div class="igrid">
-      <div class="icard"><div class="itit">1. Indikator Jarak EMA 20 (Δ)</div><ul class="ilist"><li><b>Hijau:</b> Jarak dekat EMA 20 (aman entry).</li><li><b>Kuning:</b> Mulai menjauh, waspada pullback.</li><li><b>Merah (⚠️):</b> Overextended (terlalu jauh dari EMA 20 sesuai sesi).</li></ul></div>
-      <div class="icard"><div class="itit">2. Aturan Close M5 & Titik Daily</div><ul class="ilist"><li>Tombol <b>BUY/SELL</b> berkedip hanya setelah candle M5 resmi tutup.</li><li>Ketuk <b>XAU/USD</b> di pojok kiri atas untuk isi Open Daily manual dari broker.</li></ul></div>
-      <div class="icard"><div class="itit">3. Pola & Breakout</div><ul class="ilist"><li><b>BUY ▲ / SELL ▼:</b> Clean breakout tembus EMA 20 ≥50% badan.</li><li><b>BUY 🔥 / SELL 🔥:</b> Retest EMA, Follow-Through, RBR/DBD, Pin Bar, Engulfing, Inside Bar, Double Top/Bottom.</li></ul></div>
+      <div class="icard"><div class="itit">1. Jarak EMA 20 (Δ) & Daily</div><ul class="ilist"><li><b>Δ Hijau/Kuning/Merah:</b> Jarak poin ke EMA 20 (⚠️ = overextended).</li><li>Ketuk <b>XAU/USD</b> untuk isi Open Daily manual.</li></ul></div>
+      <div class="icard"><div class="itit">2. Breakout & Penerusan EMA 20</div><ul class="ilist"><li><b>BUY ▲ / SELL ▼:</b> Clean breakout ≥50% badan candle.</li><li><b>BUY 🔥 / SELL 🔥:</b> Retest EMA, Follow-Through, & Pullback Continuation.</li></ul></div>
+      <div class="icard"><div class="itit">3. Pola & Sideways</div><ul class="ilist"><li><b>RBR/DBD, Pin Bar, Engulfing, Inside Bar, Double Top/Btm</b> memicu <b>🔥</b>.</li><li><b>SW ⚠️ → BUY ⚡ / SELL ⚡:</b> Tembus sideways dengan badan tebal.</li></ul></div>
     </div>
   </div>
 </div>
@@ -165,14 +165,39 @@ function detectPatterns(candles, emaArr, idx){
   var ema=emaArr[idx], c0=candles[idx], c1=candles[idx-1], c2=candles[idx-2];
   var b0=Math.abs(c0.c-c0.o), b1=Math.abs(c1.c-c1.o);
   var upW=c0.h-Math.max(c0.o,c0.c), dnW=Math.min(c0.o,c0.c)-c0.l, bull='', bear='';
+
   if(b0>0 && dnW>=b0*2 && upW<=b0*0.6 && c0.l<=ema+1.5 && c0.c>=ema) bull='📌 PIN BAR';
   if(b0>0 && upW>=b0*2 && dnW<=b0*0.6 && c0.h>=ema-1.5 && c0.c<=ema) bear='📌 PIN BAR';
+
   if(c1.c<c1.o && c0.c>c0.o && c0.o<=c1.c && c0.c>=c1.o && b0>b1 && c0.c>ema) bull='🔥 ENGULFING';
   if(c1.c>c1.o && c0.c<c0.o && c0.o>=c1.c && c0.c<=c1.o && b0>b1 && c0.c<ema) bear='🔥 ENGULFING';
+
   if(c1.h<=c2.h && c1.l>=c2.l){
     if(c0.c>c2.h && c0.c>ema) bull='📦 INSIDE BAR';
     if(c0.c<c2.l && c0.c<ema) bear='📦 INSIDE BAR';
   }
+
+  var low1=Infinity, low1Idx=-1, low2=Infinity, low2Idx=-1;
+  var high1=-Infinity, high1Idx=-1, high2=-Infinity, high2Idx=-1;
+  for(var i=idx-18; i<idx-1; i++){
+    if(candles[i].l<low1){ low1=candles[i].l; low1Idx=i; }
+    if(candles[i].h>high1){ high1=candles[i].h; high1Idx=i; }
+  }
+  for(var j=idx-18; j<idx-1; j++){
+    if(Math.abs(j-low1Idx)>=4 && candles[j].l<low2){ low2=candles[j].l; low2Idx=j; }
+    if(Math.abs(j-high1Idx)>=4 && candles[j].h>high2){ high2=candles[j].h; high2Idx=j; }
+  }
+  if(low1Idx!==-1 && low2Idx!==-1 && Math.abs(low1-low2)<=1.8){
+    var sL=Math.min(low1Idx,low2Idx), eL=Math.max(low1Idx,low2Idx), neckW=-Infinity;
+    for(var k=sL+1; k<eL; k++) if(candles[k].h>neckW) neckW=candles[k].h;
+    if(neckW>-Infinity && c0.c>neckW && c1.c<=neckW && c0.c>ema) bull='W DOUBLE BTM';
+  }
+  if(high1Idx!==-1 && high2Idx!==-1 && Math.abs(high1-high2)<=1.8){
+    var sH=Math.min(high1Idx,high2Idx), eH=Math.max(high1Idx,high2Idx), neckM=Infinity;
+    for(var m=sH+1; m<eH; m++) if(candles[m].l<neckM) neckM=candles[m].l;
+    if(neckM<Infinity && c0.c<neckM && c1.c>=neckM && c0.c<ema) bear='M DOUBLE TOP';
+  }
+
   for(var len=1; len<=3; len++){
     var imp=candles[idx-len-1]; if(!imp) continue;
     var impB=Math.abs(imp.c-imp.o); if(impB<=0) continue;
@@ -195,7 +220,6 @@ function detectPatterns(candles, emaArr, idx){
   }
   return {bull:bull, bear:bear};
 }
-
 function hitungSinyalM5(candles){
   if(testMode || !Array.isArray(candles) || candles.length<26) return;
   var mult=2/21, emaArr=[candles[0].c];
@@ -215,8 +239,8 @@ function hitungSinyalM5(candles){
 
   var cross=0, swH=-Infinity, swL=Infinity, sumB=0;
   for(var j=idx-8; j<idx; j++){
-    var cj=candles[j], ej=emaArr[j];
-    if((cj.o<=ej&&cj.c>=ej)||(cj.o>=ej&&cj.c<=ej)) cross++;
+    var cj=candles[j], ej=emaArr[j], pj=candles[j-1], pej=emaArr[j-1];
+    if((cj.o<=ej&&cj.c>=ej)||(cj.o>=ej&&cj.c<=ej)||(pj.c<pej&&cj.c>ej)||(pj.c>pej&&cj.c<ej)) cross++;
     if(cj.h>swH) swH=cj.h; if(cj.l<swL) swL=cj.l;
     sumB+=Math.abs(cj.c-cj.o);
   }
@@ -227,17 +251,35 @@ function hitungSinyalM5(candles){
 
   var bClean=(c.c>c.o)&&(c.o<=ema)&&(mid>=ema)&&(ema>=prevEma)&&(upW<=body*1.2);
   var sClean=(c.c<c.o)&&(c.o>=ema)&&(mid<=ema)&&(ema<=prevEma)&&(dnW<=body*1.2);
+
+  var c1Buy=(prev.c>prev.o)&&(prev.o<=prevEma)&&(((prev.o+prev.c)/2)>=prevEma);
   var bRet=(prev.c>prevEma)&&(c.l<=ema)&&(c.c>ema)&&(upW<=body*1.2);
+  var bFol=c1Buy&&(c.o>ema)&&(c.c>prev.h);
+
+  var c1Sell=(prev.c<prev.o)&&(prev.o>=prevEma)&&(((prev.o+prev.c)/2)<=prevEma);
   var sRet=(prev.c<prevEma)&&(c.h>=ema)&&(c.c<ema)&&(dnW<=body*1.2);
+  var sFol=c1Sell&&(c.o<ema)&&(c.c<prev.l);
+
+  var allAbv=true, redPb=false, wHi=-Infinity, brkUp=false;
+  var allBlw=true, grnPb=false, wLo=Infinity, brkDn=false;
+  for(var m=idx-6; m<idx; m++){
+    var cm=candles[m], em=emaArr[m];
+    if(cm.c<=em) allAbv=false; if(cm.c<cm.o) redPb=true; if(cm.h>wHi) wHi=cm.h;
+    if(candles[m-1]&&candles[m-1].c<=emaArr[m-1]&&cm.c>em) brkUp=true;
+    if(cm.c>=em) allBlw=false; if(cm.c>cm.o) grnPb=true; if(cm.l<wLo) wLo=cm.l;
+    if(candles[m-1]&&candles[m-1].c>=emaArr[m-1]&&cm.c<em) brkDn=true;
+  }
+  var bCont=allAbv&&brkUp&&redPb&&(c.c>c.o)&&(c.c>=wHi)&&(upW<=body*1.2);
+  var sCont=allBlw&&brkDn&&grnPb&&(c.c<c.o)&&(c.c<=wLo)&&(dnW<=body*1.2);
 
   var elB=E('sigB'), elS=E('sigS');
   if(swB){ elB.className='sig b-on'; elB.innerText='BUY ⚡'; }
-  else if(pats.bull||bRet){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
+  else if(pats.bull||bRet||bFol||bCont){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
   else if(bClean){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
   else { elB.className='sig b-off'; elB.innerText='BUY'; }
 
   if(swS){ elS.className='sig s-on'; elS.innerText='SELL ⚡'; }
-  else if(pats.bear||sRet){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
+  else if(pats.bear||sRet||sFol||sCont){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
   else if(sClean){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
   else { elS.className='sig s-off'; elS.innerText='SELL'; }
 }
