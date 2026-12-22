@@ -86,7 +86,7 @@ html,body{
     <div class="info">
       <div class="row">
         <span id="dDot" class="dot"></span>
-        <span class="pair">XAU/USDT</span>
+        <span class="pair">XAU/USD</span>
         <span id="c" class="clk">--:--:--</span>
       </div>
       <div class="subrow">
@@ -124,12 +124,12 @@ html,body{
     <div id="nbox"></div>
   </div>
   <div id="iw">
-    <div class="sub i"><span>Arsitektur Terminal BINANCE:XAUUSDT</span><span>Standby Mode</span></div>
+    <div class="sub i"><span>Arsitektur Terminal OANDA:XAUUSD</span><span>Standby Mode</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Status Chart &amp; Indikator Utama</div>
         <ul class="ilist">
-          <li>Chart utama dan tab Power memakai simbol <b>BINANCE:XAUUSDT</b> pada timeframe <b>M5</b> lengkap dengan <b>EMA 20 (Garis Biru)</b>.</li>
+          <li>Chart utama dan tab Power memakai simbol <b>OANDA:XAUUSD</b> pada timeframe <b>M5</b> lengkap dengan <b>EMA 20 (Garis Biru)</b>.</li>
           <li>Indikator siklus di header menghitung posisi candle M5 dalam blok 15 menit secara real-time (<b>1/3</b>, <b>2/3</b>, dan <b>3/3</b>).</li>
         </ul>
       </div>
@@ -191,7 +191,7 @@ html,body{
     if(!tvInit&&typeof TradingView!=='undefined'){
       tvInit=true;
       new TradingView.widget({
-        autosize:true,symbol:'BINANCE:XAUUSDT',interval:'5',timezone:'Asia/Jakarta',
+        autosize:true,symbol:'OANDA:XAUUSD',interval:'5',timezone:'Asia/Jakarta',
         theme:'light',style:'1',locale:'id',toolbar_bg:'#f8fafc',enable_publishing:false,
         hide_top_toolbar:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,
         container_id:'tv',studies:['MAExp@tv-basicstudies'],
@@ -209,7 +209,7 @@ html,body{
   }
   window.goPower=function(){
     hideAll();E('bp').className='btn pwr';E('pw').style.display='flex';
-    if(!pL){pL=true;addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'BINANCE:XAUUSDT',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'});}
+    if(!pL){pL=true;addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'});}
   };
   window.loadN=function(imp){
     E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';
