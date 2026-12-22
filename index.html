@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + RBR/DBD/RBD/DBR Pro</title>
+<title>XAU/USD M5 EMA 20 + RBR/DBD &amp; M15 RBD/DBR</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -72,27 +72,27 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>EMA 20 + SnD (RBR/DBD/RBD/DBR) &amp; Pattern</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>EMA 20 + RBR/DBD (M5) &amp; RBD/DBR (M15)</span><span>Confirmed Close</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Aturan Wajib &amp; Titik Daily</div>
         <ul class="ilist">
-          <li><b>Confirmed Close M5:</b> Tombol <b>BUY</b> dan <b>SELL</b> hanya berkedip setelah <b>candle M5 resmi tutup (close)</b> agar tidak tertipu lonjakan palsu di tengah jalan.</li>
+          <li><b>Confirmed Close M5 &amp; M15:</b> Tombol <b>BUY</b> dan <b>SELL</b> hanya berkedip setelah <b>candle resmi tutup (close)</b> agar tidak tertipu lonjakan palsu di tengah jalan.</li>
           <li><b>Titik Daily (Sebelah XAU/USD):</b> <span class="badge-g">Hijau</span> = harga di atas Open hari ini, <span class="badge-r">Merah</span> = di bawah Open hari ini (ketuk XAU/USD untuk isi manual).</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Aturan Penembusan &amp; Penerusan EMA 20</div>
+        <div class="itit">2. Aturan Penembusan &amp; Penerusan EMA 20 (M5)</div>
         <ul class="ilist">
           <li><span class="badge-g">BUY ▲</span> / <span class="badge-r">SELL ▼</span> <b>(Clean Breakout):</b> Candle memotong EMA 20 &ge;50% badan, sudut EMA searah, dan ekor depan pendek (&le;1.2x badan).</li>
           <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Konfirmasi Kuat):</b> Muncul saat terjadi <b>Retest EMA 20</b> (ekor sentuh EMA lalu memantul), <b>Follow-Through</b> (candle ke-2 tembus High/Low candle ke-1), atau <b>Pullback Continuation</b> (koreksi 2–6 candle tanpa tembus balik EMA lalu tembus puncak gelombang).</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">3. Detektor SnD (RBR, DBD, RBD, DBR) &amp; Pattern</div>
+        <div class="itit">3. Detektor SnD (M5 &amp; M15), Pattern &amp; Sideways</div>
         <ul class="ilist">
-          <li><span class="badge-g">💎 RBR</span> / <span class="badge-r">💎 DBD</span> <b>(Continuation):</b> Impuls kuat &rarr; 1–3 candle kecil (Base) bertahan di EMA 20 &rarr; candle tembus searah tren awal.</li>
-          <li><span class="badge-g">💎 DBR</span> / <span class="badge-r">💎 RBD</span> <b>(Reversal):</b> Impuls kuat &rarr; 1–3 candle kecil (Base) di ujung gelombang &rarr; candle berbalik arah menembus batas Base dan EMA 20.</li>
+          <li><span class="badge-g">💎 RBR</span> / <span class="badge-r">💎 DBD</span> <b>(M5 Continuation):</b> Impuls kuat M5 &rarr; 1–3 candle kecil (Base) bertahan di EMA 20 &rarr; candle tembus batas Base.</li>
+          <li><span class="badge-g">💎 DBR (M15)</span> / <span class="badge-r">💎 RBD (M15)</span> <b>(M15 Reversal):</b> Impuls kuat M15 &rarr; 1–3 candle kecil (Base) &rarr; candle M15 berbalik arah menembus batas Base dan EMA 20 M15.</li>
           <li><span class="badge-g">📌 PIN BAR</span> / <span class="badge-g">🔥 ENGULFING</span> / <span class="badge-g">📦 INSIDE BAR</span> / <span class="badge-g">W DOUBLE BTM</span> / <span class="badge-r">M DOUBLE TOP</span> otomatis memicu kedipan <b>🔥</b> saat searah EMA 20.</li>
           <li><span class="badge-y">SW ⚠️</span> &rarr; <span class="badge-g">BUY ⚡</span> / <span class="badge-r">SELL ⚡</span> Penembusan area sideways (&ge;3x potong EMA) dengan badan tebal (&ge;1.1x rata-rata).</li>
         </ul>
@@ -257,28 +257,62 @@ function detectPatterns(candles, emaArr, idx){
     if(neckM < Infinity && c0.c < neckM && c1.c >= neckM && c0.c < ema) bearPat = 'M DOUBLE TOP';
   }
 
-  // Deteksi Zona Supply & Demand: RBR, DBD, DBR, dan RBD
   for(var baseLen=1; baseLen<=3; baseLen++){
     var imp = candles[idx - baseLen - 1];
     if(!imp) continue;
     var impBody = Math.abs(imp.c - imp.o);
     if(impBody <= 0) continue;
 
-    // 1. Jika impuls awal NAIK (Rally) -> Bisa jadi RBR (lanjut naik) atau RBD (berbalik turun)
     if(imp.c > imp.o){
-      // Cek RBR (Rally - Base - Rally)
-      var bHigh=-Infinity, bLow=Infinity, validRBR=true;
+      var bHigh=-Infinity, bLow=Infinity, validBase=true;
       for(var b=idx-baseLen; b<idx; b++){
         var bb = Math.abs(candles[b].c - candles[b].o);
-        if(bb > impBody*0.55 || candles[b].c < emaArr[b]) validRBR=false;
+        if(bb > impBody*0.55 || candles[b].c < emaArr[b]) validBase=false;
         if(candles[b].h > bHigh) bHigh=candles[b].h;
         if(candles[b].l < bLow) bLow=candles[b].l;
       }
-      if(validRBR && bLow >= imp.o && c0.c > c0.o && c0.c > bHigh && b0 > impBody*0.5 && c0.c > ema){
+      if(validBase && bLow >= imp.o && c0.c > c0.o && c0.c > bHigh && b0 > impBody*0.5 && c0.c > ema){
         bullPat = '💎 RBR';
+        break;
       }
+    }
 
-      // Cek RBD (Rally - Base - Drop)
+    if(imp.c < imp.o){
+      var dHigh=-Infinity, dLow=Infinity, validBaseD=true;
+      for(var d=idx-baseLen; d<idx; d++){
+        var db = Math.abs(candles[d].c - candles[d].o);
+        if(db > impBody*0.55 || candles[d].c > emaArr[d]) validBaseD=false;
+        if(candles[d].h > dHigh) dHigh=candles[d].h;
+        if(candles[d].l < dLow) dLow=candles[d].l;
+      }
+      if(validBaseD && dHigh <= imp.o && c0.c < c0.o && c0.c < dLow && b0 > impBody*0.5 && c0.c < ema){
+        bearPat = '💎 DBD';
+        break;
+      }
+    }
+  }
+
+  return {bull:bullPat, bear:bearPat};
+}
+
+var snd15 = {bull:'', bear:''};
+function detectSnDM15(candles){
+  if(!Array.isArray(candles) || candles.length < 26) return;
+  var mult=2/(20+1), emaArr=[candles[0].c];
+  for(var i=1; i<candles.length; i++){
+    emaArr.push((candles[i].c - emaArr[i-1])*mult + emaArr[i-1]);
+  }
+  var idx = candles.length - 2;
+  var c0 = candles[idx], b0 = Math.abs(c0.c - c0.o), ema = emaArr[idx];
+  var bull15 = '', bear15 = '';
+
+  for(var baseLen=1; baseLen<=3; baseLen++){
+    var imp = candles[idx - baseLen - 1];
+    if(!imp) continue;
+    var impBody = Math.abs(imp.c - imp.o);
+    if(impBody <= 0) continue;
+
+    if(imp.c > imp.o){
       var rbdHigh=-Infinity, rbdLow=Infinity, validRBD=true;
       for(var r=idx-baseLen; r<idx; r++){
         var rb = Math.abs(candles[r].c - candles[r].o);
@@ -287,25 +321,12 @@ function detectPatterns(candles, emaArr, idx){
         if(candles[r].l < rbdLow) rbdLow=candles[r].l;
       }
       if(validRBD && rbdLow >= imp.o && c0.c < c0.o && c0.c < rbdLow && b0 > impBody*0.5 && c0.c < ema){
-        bearPat = '💎 RBD';
+        bear15 = '💎 RBD (M15)';
+        break;
       }
     }
 
-    // 2. Jika impuls awal TURUN (Drop) -> Bisa jadi DBD (lanjut turun) atau DBR (berbalik naik)
     if(imp.c < imp.o){
-      // Cek DBD (Drop - Base - Drop)
-      var dHigh=-Infinity, dLow=Infinity, validDBD=true;
-      for(var d=idx-baseLen; d<idx; d++){
-        var db = Math.abs(candles[d].c - candles[d].o);
-        if(db > impBody*0.55 || candles[d].c > emaArr[d]) validDBD=false;
-        if(candles[d].h > dHigh) dHigh=candles[d].h;
-        if(candles[d].l < dLow) dLow=candles[d].l;
-      }
-      if(validDBD && dHigh <= imp.o && c0.c < c0.o && c0.c < dLow && b0 > impBody*0.5 && c0.c < ema){
-        bearPat = '💎 DBD';
-      }
-
-      // Cek DBR (Drop - Base - Rally)
       var dbrHigh=-Infinity, dbrLow=Infinity, validDBR=true;
       for(var u=idx-baseLen; u<idx; u++){
         var ub = Math.abs(candles[u].c - candles[u].o);
@@ -314,14 +335,12 @@ function detectPatterns(candles, emaArr, idx){
         if(candles[u].l < dbrLow) dbrLow=candles[u].l;
       }
       if(validDBR && dbrHigh <= imp.o && c0.c > c0.o && c0.c > dbrHigh && b0 > impBody*0.5 && c0.c > ema){
-        bullPat = '💎 DBR';
+        bull15 = '💎 DBR (M15)';
+        break;
       }
     }
-
-    if(bullPat || bearPat) break;
   }
-
-  return {bull:bullPat, bear:bearPat};
+  snd15 = {bull:bull15, bear:bear15};
 }
 function hitungSinyalM5(candles){
   if(testMode || !Array.isArray(candles) || candles.length < 26) return;
@@ -340,9 +359,12 @@ function hitungSinyalM5(candles){
   var midBody=(o+cl)/2;
 
   var pats = detectPatterns(candles, emaArr, idx);
+  var bullSignal = snd15.bull || pats.bull;
+  var bearSignal = snd15.bear || pats.bear;
+
   var pb = E('patBadge');
-  if(pats.bull){ pb.className='pat bull'; pb.innerText=pats.bull; }
-  else if(pats.bear){ pb.className='pat bear'; pb.innerText=pats.bear; }
+  if(bullSignal){ pb.className='pat bull'; pb.innerText=bullSignal; }
+  else if(bearSignal){ pb.className='pat bear'; pb.innerText=bearSignal; }
   else { pb.className='pat'; pb.innerText='🔍 Scan Pola'; }
 
   var crossCount=0, swHigh=-Infinity, swLow=Infinity, sumBody=0;
@@ -392,12 +414,12 @@ function hitungSinyalM5(candles){
 
   var elB=E('sigB'), elS=E('sigS');
   if(swBreakBuy){ elB.className='sig b-on'; elB.innerText='BUY ⚡'; }
-  else if(pats.bull || buyRetest || buyFollow || buyContinuation){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
+  else if(bullSignal || buyRetest || buyFollow || buyContinuation){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
   else if(buyCleanBreak){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
   else { elB.className='sig b-off'; elB.innerText='BUY'; }
 
   if(swBreakSell){ elS.className='sig s-on'; elS.innerText='SELL ⚡'; }
-  else if(pats.bear || sellRetest || sellFollow || sellContinuation){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
+  else if(bearSignal || sellRetest || sellFollow || sellContinuation){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
   else if(sellCleanBreak){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
   else { elS.className='sig s-off'; elS.innerText='SELL'; }
 }
@@ -420,13 +442,32 @@ function cekSinyal(){
           hitungSinyalM5(list);
         }).catch(function(){});
     });
+
+  fetch(H+BN_VIS+'&interval=15m&limit=60')
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(k){
+      var list15 = k.map(function(x){
+        return {o:parseFloat(x[1]), h:parseFloat(x[2]), l:parseFloat(x[3]), c:parseFloat(x[4])};
+      });
+      detectSnDM15(list15);
+    })
+    .catch(function(){
+      fetch(H+CC_API+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=15')
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          var list15 = res.Data.Data.map(function(x){
+            return {o:parseFloat(x.open), h:parseFloat(x.high), l:parseFloat(x.low), c:parseFloat(x.close)};
+          });
+          detectSnDM15(list15);
+        }).catch(function(){});
+    });
 }
 
 E('sigSW').style.cursor='pointer';
 E('sigSW').onclick=function(){
   if(testMode) return;
   testMode=true;
-  E('patBadge').className='pat bull'; E('patBadge').innerText='💎 DBR';
+  E('patBadge').className='pat bull'; E('patBadge').innerText='💎 DBR (M15)';
   E('sigSW').className='sig sw-on'; E('sigSW').innerText='SW ⚠️';
   E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
   E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
