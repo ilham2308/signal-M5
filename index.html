@@ -3,118 +3,81 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + RBR/DBD Pro</title>
+<title>XAU/USD M5 EMA 20 Pro</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 .bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px}
 .info{display:flex;flex-direction:column;min-width:0}
-.row{display:flex;align-items:center;gap:3px}
-.dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;display:inline-block;flex-shrink:0;transition:.3s}
-.dot.up{background:#16a34a;box-shadow:0 0 5px rgba(22,163,74,.7)}
-.dot.dn{background:#dc2626;box-shadow:0 0 5px rgba(220,38,38,.7)}
+.row{display:flex;align-items:center;gap:3px;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;flex-shrink:0}
+.dot.up{background:#16a34a}.dot.dn{background:#dc2626}
 .pair{color:#d97706;font-weight:800;font-size:10px}
 .clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:8px;font-weight:700;padding:1px 3px;border-radius:3px}
+.edist{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569;font-family:monospace}
+.edist.ok{background:#dcfce7;color:#166534}.edist.warn{background:#fef3c7;color:#92400e}.edist.far{background:#fee2e2;color:#991b1b}
 .subrow{display:flex;align-items:center;gap:3px;margin-top:2px}
 .ses{font-size:7.5px;font-weight:700;color:#059669}.ses.off{color:#6b7280}.ses.hot{color:#dc2626}
-.pat{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569;white-space:nowrap}
-.pat.bull{background:#dcfce7;color:#166534;border:1px solid #86efac}
-.pat.bear{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.pat{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569}
+.pat.bull{background:#dcfce7;color:#166534}.pat.bear{background:#fee2e2;color:#991b1b}
 .nav{display:flex;align-items:center;gap:2.5px;flex-shrink:0}
-.sig{padding:4px 5px;border-radius:5px;font-size:8.5px;font-weight:800;letter-spacing:.2px;transition:.2s}
-.sig.b-off{background:#dcfce7;color:#15803d;border:1px solid #86efac;opacity:.55}
-.sig.s-off{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;opacity:.55}
-.sig.sw-off{background:#fef3c7;color:#b45309;border:1px solid #fcd34d;opacity:.55}
-.sig.b-on{background:#16a34a;color:#fff;border:1px solid #14532d;opacity:1;animation:kedip .7s infinite}
-.sig.s-on{background:#dc2626;color:#fff;border:1px solid #7f1d1d;opacity:1;animation:kedip .7s infinite}
-.sig.sw-on{background:#f59e0b;color:#fff;border:1px solid #92400e;opacity:1;animation:kedip .9s infinite}
+.sig{padding:4px 5px;border-radius:5px;font-size:8.5px;font-weight:800}
+.sig.b-off{background:#dcfce7;color:#15803d;opacity:.55}.sig.s-off{background:#fee2e2;color:#b91c1c;opacity:.55}.sig.sw-off{background:#fef3c7;color:#b45309;opacity:.55}
+.sig.b-on{background:#16a34a;color:#fff;animation:kedip .7s infinite}.sig.s-on{background:#dc2626;color:#fff;animation:kedip .7s infinite}.sig.sw-on{background:#f59e0b;color:#fff;animation:kedip .9s infinite}
 @keyframes kedip{0%,100%{opacity:1;transform:scale(1.03)}50%{opacity:.25;transform:scale(.95)}}
 .btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer}
-.btn.on{background:#2962ff;color:#fff;border-color:#2962ff}.btn.pwr{background:#059669;color:#fff;border-color:#059669}
-.btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}.btn.inf{background:#d97706;color:#fff;border-color:#d97706}
+.btn.on{background:#2962ff;color:#fff}.btn.pwr{background:#059669;color:#fff}.btn.nws{background:#dc2626;color:#fff}.btn.inf{background:#d97706;color:#fff}
 .main{flex:1;width:100%;height:calc(100vh - 46px);display:flex;flex-direction:column}
 #tv,#pw,#nw,#iw{width:100%;height:100%}#pw,#nw,#iw{display:none;flex-direction:column}
 .sub{padding:6px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
-.sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
-.sub.i{background:#fffbeb;color:#92400e;border-bottom:1px solid #fde68a}
-.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer}
+.sub.p{background:#ecfdf5;color:#065f46}.sub.n{background:#fef2f2;color:#991b1b}.sub.i{background:#fffbeb;color:#92400e}
+.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;cursor:pointer}
 .fbtn.r{background:#dc2626;color:#fff}.fbtn.a{background:#374151;color:#fff}
 #pbox,#nbox{flex:1;width:100%}
-.igrid{padding:10px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;background:#f8fafc;flex:1}
-.icard{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:5px}
-.itit{font-size:12px;font-weight:800;color:#0f172a}
-.itxt{font-size:11px;color:#334155;line-height:1.45}.itxt b{color:#0f172a}
-.ilist{padding-left:16px;font-size:11px;color:#334155;line-height:1.5}.ilist li{margin-bottom:3px}
-.badge-g{background:#dcfce7;color:#166534;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
-.badge-r{background:#fee2e2;color:#991b1b;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
-.badge-y{background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
+.igrid{padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;background:#f8fafc;flex:1}
+.icard{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px}
+.itit{font-size:12px;font-weight:800;color:#0f172a;margin-bottom:4px}
+.ilist{padding-left:16px;font-size:11px;color:#334155;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="info">
-    <div class="row" id="dailyBox" title="Cek arah Open Daily"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span></div>
+    <div class="row" id="dailyBox"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span><span id="emaDist" class="edist">Δ --</span></div>
     <div class="subrow"><span id="s" class="ses">Memuat...</span><span id="patBadge" class="pat">🔍 Scan Pola</span></div>
   </div>
   <div class="nav">
-    <span id="sigSW" class="sig sw-off">SW</span>
-    <span id="sigB" class="sig b-off">BUY</span>
-    <span id="sigS" class="sig s-off">SELL</span>
-    <button id="b5" class="btn on" onclick="goChart()">M5</button>
-    <button id="bp" class="btn" onclick="goPower()">Power</button>
-    <button id="bn" class="btn" onclick="goNews()">News</button>
-    <button id="bi" class="btn" onclick="goInfo()">Info</button>
+    <span id="sigSW" class="sig sw-off">SW</span><span id="sigB" class="sig b-off">BUY</span><span id="sigS" class="sig s-off">SELL</span>
+    <button id="b5" class="btn on" onclick="goChart()">M5</button><button id="bp" class="btn" onclick="goPower()">Power</button>
+    <button id="bn" class="btn" onclick="goNews()">News</button><button id="bi" class="btn" onclick="goInfo()">Info</button>
   </div>
 </div>
 <div class="main">
   <div id="tv"></div>
-  <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
+  <div id="pw"><div class="sub p"><span>Buyer vs Seller M5</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>EMA 20 + RBR/DBD &amp; Pattern M5</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>Panduan Sinyal M5 & Jarak EMA 20</span><span>Confirmed Close</span></div>
     <div class="igrid">
-      <div class="icard">
-        <div class="itit">1. Aturan Wajib &amp; Titik Daily</div>
-        <ul class="ilist">
-          <li><b>Confirmed Close M5:</b> Tombol <b>BUY</b> dan <b>SELL</b> hanya berkedip setelah <b>candle M5 resmi tutup (close)</b> agar tidak tertipu lonjakan palsu di tengah jalan.</li>
-          <li><b>Titik Daily (Sebelah XAU/USD):</b> <span class="badge-g">Hijau</span> = harga di atas Open hari ini, <span class="badge-r">Merah</span> = di bawah Open hari ini (ketuk XAU/USD untuk isi manual).</li>
-        </ul>
-      </div>
-      <div class="icard">
-        <div class="itit">2. Aturan Penembusan &amp; Penerusan EMA 20</div>
-        <ul class="ilist">
-          <li><span class="badge-g">BUY ▲</span> / <span class="badge-r">SELL ▼</span> <b>(Clean Breakout):</b> Candle memotong EMA 20 &ge;50% badan, sudut EMA searah, dan ekor depan pendek (&le;1.2x badan).</li>
-          <li><span class="badge-g">BUY 🔥</span> / <span class="badge-r">SELL 🔥</span> <b>(Konfirmasi Kuat):</b> Muncul saat terjadi <b>Retest EMA 20</b> (ekor sentuh EMA lalu memantul), <b>Follow-Through</b> (candle ke-2 tembus High/Low candle ke-1), atau <b>Pullback Continuation</b> (koreksi 2–6 candle tanpa tembus balik EMA lalu tembus puncak gelombang).</li>
-        </ul>
-      </div>
-      <div class="icard">
-        <div class="itit">3. Detektor RBR/DBD, Pattern &amp; Sideways</div>
-        <ul class="ilist">
-          <li><span class="badge-g">💎 RBR</span> / <span class="badge-r">💎 DBD</span> Impuls kuat &rarr; 1–3 candle kecil (Base) bertahan di EMA 20 &rarr; candle tembus batas Base.</li>
-          <li><span class="badge-g">📌 PIN BAR</span> / <span class="badge-g">🔥 ENGULFING</span> / <span class="badge-g">📦 INSIDE BAR</span> / <span class="badge-g">W DOUBLE BTM</span> / <span class="badge-r">M DOUBLE TOP</span> otomatis memicu kedipan <b>🔥</b> saat searah EMA 20.</li>
-          <li><span class="badge-y">SW ⚠️</span> &rarr; <span class="badge-g">BUY ⚡</span> / <span class="badge-r">SELL ⚡</span> Penembusan area sideways (&ge;3x potong EMA) dengan badan tebal (&ge;1.1x rata-rata).</li>
-        </ul>
-      </div>
+      <div class="icard"><div class="itit">1. Indikator Jarak EMA 20 (Δ)</div><ul class="ilist"><li><b>Hijau:</b> Jarak dekat EMA 20 (aman entry).</li><li><b>Kuning:</b> Mulai menjauh, waspada pullback.</li><li><b>Merah (⚠️):</b> Overextended (terlalu jauh dari EMA 20 sesuai sesi).</li></ul></div>
+      <div class="icard"><div class="itit">2. Aturan Close M5 & Titik Daily</div><ul class="ilist"><li>Tombol <b>BUY/SELL</b> berkedip hanya setelah candle M5 resmi tutup.</li><li>Ketuk <b>XAU/USD</b> di pojok kiri atas untuk isi Open Daily manual dari broker.</li></ul></div>
+      <div class="icard"><div class="itit">3. Pola & Breakout</div><ul class="ilist"><li><b>BUY ▲ / SELL ▼:</b> Clean breakout tembus EMA 20 ≥50% badan.</li><li><b>BUY 🔥 / SELL 🔥:</b> Retest EMA, Follow-Through, RBR/DBD, Pin Bar, Engulfing, Inside Bar, Double Top/Bottom.</li></ul></div>
     </div>
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false, testMode=false;
+var cF='', pL=false, tvInit=false, testMode=false, cacheDay='', cacheOpen=0;
 var D=document, H='https://';
-var TV_CDN=['s3','tradingview','com'].join('.');
-var BN_VIS=['data-api','binance','vision'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
-var CC_API=['min-api','cryptocompare','com'].join('.')+'/data/v2/';
+var TV_CDN='https://tradingview.com';
+var BN_URL='data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT';
+var CC_URL='https://cryptocompare.com';
 
 function E(i){ return D.getElementById(i); }
-
-function todayKey(){
-  return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
-}
+function wibNow(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'})); }
+function todayKey(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}); }
 
 function tick(){
-  var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
-  var h=d.getHours(), m=d.getMinutes(), s=d.getSeconds(), w=d.getDay();
+  var d=wibNow(), h=d.getHours(), m=d.getMinutes(), s=d.getSeconds(), w=d.getDay();
   E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
   var b=E('s'); b.className='ses';
   if((w===6&&h>=4)||w===0||(w===1&&h<5)){ b.innerText='⏸️ Tutup'; b.classList.add('off'); return; }
@@ -131,13 +94,12 @@ function hideAll(){
 }
 
 function goChart(){
-  hideAll(); E('b5').className='btn on'; var el=E('tv'); el.style.display='block';
+  hideAll(); E('b5').className='btn on'; E('tv').style.display='block';
   if(!tvInit && typeof TradingView !== 'undefined'){
     tvInit=true;
     new TradingView.widget({
       autosize:true, symbol:'OANDA:XAUUSD', interval:'5', timezone:'Asia/Jakarta',
-      theme:'light', style:'1', locale:'id', toolbar_bg:'#f1f3f6',
-      enable_publishing:false, hide_top_toolbar:true, hide_side_toolbar:true,
+      theme:'light', style:'1', locale:'id', hide_top_toolbar:true, hide_side_toolbar:true,
       allow_symbol_change:false, save_image:false, container_id:'tv',
       studies:[{id:'MAExp@tv-basicstudies',inputs:{length:20}}],
       studies_overrides:{'moving average exponential.length':20,'moving average exponential.plot.color':'#2962ff','moving average exponential.plot.linewidth':2}
@@ -148,290 +110,167 @@ function goChart(){
 function addW(box, file, cfg){
   var el=E(box); el.innerHTML='';
   var c=D.createElement('div'); c.className='tradingview-widget-container'; c.style.cssText='width:100%;height:100%';
-  var w=D.createElement('div'); w.className='tradingview-widget-container__widget'; c.appendChild(w);
+  var w=D.createElement('div'); w.className='tradingview-widget-container__widget'; w.style.cssText='width:100%;height:100%';
+  c.appendChild(w);
   var sc=D.createElement('script'); sc.type='text/javascript'; sc.async=true;
   sc.src=H+TV_CDN+'/external-embedding/'+file;
-  sc.innerHTML=JSON.stringify(cfg);
+  sc.appendChild(D.createTextNode(JSON.stringify(cfg)));
   c.appendChild(sc); el.appendChild(c);
 }
 
 function goPower(){
   hideAll(); E('bp').className='btn pwr'; E('pw').style.display='flex';
-  if(!pL){
-    pL=true;
-    addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'});
-  }
+  if(!pL){ pL=true; addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'}); }
 }
 
 function loadN(imp){
-  E('fh').className=imp==='1'?'fbtn r':'fbtn';
-  E('fa').className=imp!=='1'?'fbtn a':'fbtn';
-  if(cF===imp) return;
-  cF=imp;
-  addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
+  E('fh').className=imp==='1'?'fbtn r':'fbtn'; E('fa').className=imp!=='1'?'fbtn a':'fbtn';
+  if(cF===imp) return; cF=imp;
+  addW('nbox','embed-widget-events.js',{colorTheme:'light',width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
 }
 
 function goNews(){
   hideAll(); E('bn').className='btn nws'; E('nw').style.display='flex';
-  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Jakarta'});
   if(!cF) loadN('1');
 }
 
-function goInfo(){
-  hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
-}
-function setDailyDot(curPrice, opPrice){
-  var dot=E('dDot'), box=E('dailyBox'), diff=curPrice - opPrice;
-  if(diff > 0){
-    dot.className='dot up';
-    box.title='Candle Daily NAIK (+'+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
-  } else if(diff < 0){
-    dot.className='dot dn';
-    box.title='Candle Daily TURUN ('+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
-  } else {
-    dot.className='dot';
-    box.title='Harga sama dengan Open Daily ('+opPrice.toFixed(2)+')';
-  }
+function goInfo(){ hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex'; }
+
+function setDailyDot(cur, op){
+  var diff=cur-op;
+  E('dDot').className = diff>0 ? 'dot up' : (diff<0 ? 'dot dn' : 'dot');
 }
 
 function updateDailyBias(curPrice){
-  var manDate = localStorage.getItem('xau_man_d_date');
-  var manOpen = parseFloat(localStorage.getItem('xau_man_d_open'));
-  if(manDate === todayKey() && !isNaN(manOpen) && manOpen > 0){
-    setDailyDot(curPrice, manOpen);
-    return;
-  }
-  fetch(H+BN_VIS+'&interval=1d&limit=1')
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){
-      if(!Array.isArray(d) || !d.length) throw 0;
-      setDailyDot(curPrice, parseFloat(d[0][1]));
-    })
-    .catch(function(){
-      fetch(H+CC_API+'histoday?fsym=PAXG&tsym=USD&limit=1')
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          var arr = res.Data.Data;
-          setDailyDot(curPrice, parseFloat(arr[arr.length-1].open));
-        }).catch(function(){});
-    });
+  var tk=todayKey(), manDate=localStorage.getItem('xau_man_d_date'), manOpen=parseFloat(localStorage.getItem('xau_man_d_open'));
+  if(manDate===tk && manOpen>0){ setDailyDot(curPrice, manOpen); return; }
+  if(cacheDay===tk && cacheOpen>0){ setDailyDot(curPrice, cacheOpen); return; }
+  fetch(H+BN_URL+'&interval=1d&limit=1').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    cacheDay=tk; cacheOpen=parseFloat(d[0][1]); setDailyDot(curPrice, cacheOpen);
+  }).catch(function(){
+    fetch(H+CC_URL+'histoday?fsym=PAXG&tsym=USD&limit=1').then(function(r){ return r.json(); }).then(function(res){
+      var arr=res.Data.Data; cacheDay=tk; cacheOpen=parseFloat(arr[arr.length-1].open); setDailyDot(curPrice, cacheOpen);
+    }).catch(function(){});
+  });
 }
 
+function showEmaDist(price, emaVal){
+  var h=wibNow().getHours(), maxD=(h>=19&&h<23)?9.0:(h>=14&&h<19)?6.0:(h>=23||h<4)?5.0:3.5;
+  var el=E('emaDist'), diff=Math.abs(price-emaVal);
+  el.innerText='Δ '+diff.toFixed(1)+(diff>=maxD?' ⚠️':'');
+  el.className='edist '+(diff>=maxD?'far':(diff>=maxD*0.65?'warn':'ok'));
+}
 function detectPatterns(candles, emaArr, idx){
-  var ema=emaArr[idx];
-  var c0=candles[idx], c1=candles[idx-1], c2=candles[idx-2];
+  var ema=emaArr[idx], c0=candles[idx], c1=candles[idx-1], c2=candles[idx-2];
   var b0=Math.abs(c0.c-c0.o), b1=Math.abs(c1.c-c1.o);
-  var upWick0=c0.h-Math.max(c0.o,c0.c), dnWick0=Math.min(c0.o,c0.c)-c0.l;
-  var bullPat='', bearPat='';
-
-  if(b0 > 0 && dnWick0 >= b0*2.0 && upWick0 <= b0*0.6 && c0.l <= ema+1.5 && c0.c >= ema) bullPat = '📌 PIN BAR';
-  if(b0 > 0 && upWick0 >= b0*2.0 && dnWick0 <= b0*0.6 && c0.h >= ema-1.5 && c0.c <= ema) bearPat = '📌 PIN BAR';
-
-  if(c1.c < c1.o && c0.c > c0.o && c0.o <= c1.c && c0.c >= c1.o && b0 > b1 && c0.c > ema) bullPat = '🔥 ENGULFING';
-  if(c1.c > c1.o && c0.c < c0.o && c0.o >= c1.c && c0.c <= c1.o && b0 > b1 && c0.c < ema) bearPat = '🔥 ENGULFING';
-
-  if(c1.h <= c2.h && c1.l >= c2.l){
-    if(c0.c > c2.h && c0.c > ema) bullPat = '📦 INSIDE BAR';
-    if(c0.c < c2.l && c0.c < ema) bearPat = '📦 INSIDE BAR';
+  var upW=c0.h-Math.max(c0.o,c0.c), dnW=Math.min(c0.o,c0.c)-c0.l, bull='', bear='';
+  if(b0>0 && dnW>=b0*2 && upW<=b0*0.6 && c0.l<=ema+1.5 && c0.c>=ema) bull='📌 PIN BAR';
+  if(b0>0 && upW>=b0*2 && dnW<=b0*0.6 && c0.h>=ema-1.5 && c0.c<=ema) bear='📌 PIN BAR';
+  if(c1.c<c1.o && c0.c>c0.o && c0.o<=c1.c && c0.c>=c1.o && b0>b1 && c0.c>ema) bull='🔥 ENGULFING';
+  if(c1.c>c1.o && c0.c<c0.o && c0.o>=c1.c && c0.c<=c1.o && b0>b1 && c0.c<ema) bear='🔥 ENGULFING';
+  if(c1.h<=c2.h && c1.l>=c2.l){
+    if(c0.c>c2.h && c0.c>ema) bull='📦 INSIDE BAR';
+    if(c0.c<c2.l && c0.c<ema) bear='📦 INSIDE BAR';
   }
-
-  var low1=Infinity, low1Idx=-1, low2=Infinity, low2Idx=-1;
-  var high1=-Infinity, high1Idx=-1, high2=-Infinity, high2Idx=-1;
-  for(var i=idx-18; i<idx-1; i++){
-    if(candles[i].l < low1){ low1=candles[i].l; low1Idx=i; }
-    if(candles[i].h > high1){ high1=candles[i].h; high1Idx=i; }
-  }
-  for(var j=idx-18; j<idx-1; j++){
-    if(Math.abs(j-low1Idx) >= 4 && candles[j].l < low2){ low2=candles[j].l; low2Idx=j; }
-    if(Math.abs(j-high1Idx) >= 4 && candles[j].h > high2){ high2=candles[j].h; high2Idx=j; }
-  }
-  if(low1Idx !== -1 && low2Idx !== -1 && Math.abs(low1 - low2) <= 1.8){
-    var sL=Math.min(low1Idx,low2Idx), eL=Math.max(low1Idx,low2Idx), neckW=-Infinity;
-    for(var k=sL+1; k<eL; k++){ if(candles[k].h > neckW) neckW=candles[k].h; }
-    if(neckW > -Infinity && c0.c > neckW && c1.c <= neckW && c0.c > ema) bullPat = 'W DOUBLE BTM';
-  }
-  if(high1Idx !== -1 && high2Idx !== -1 && Math.abs(high1 - high2) <= 1.8){
-    var sH=Math.min(high1Idx,high2Idx), eH=Math.max(high1Idx,high2Idx), neckM=Infinity;
-    for(var m=sH+1; m<eH; m++){ if(candles[m].l < neckM) neckM=candles[m].l; }
-    if(neckM < Infinity && c0.c < neckM && c1.c >= neckM && c0.c < ema) bearPat = 'M DOUBLE TOP';
-  }
-
-  for(var baseLen=1; baseLen<=3; baseLen++){
-    var imp = candles[idx - baseLen - 1];
-    if(!imp) continue;
-    var impBody = Math.abs(imp.c - imp.o);
-    if(impBody <= 0) continue;
-
-    if(imp.c > imp.o){
-      var bHigh=-Infinity, bLow=Infinity, validBase=true;
-      for(var b=idx-baseLen; b<idx; b++){
-        var bb = Math.abs(candles[b].c - candles[b].o);
-        if(bb > impBody*0.55 || candles[b].c < emaArr[b]) validBase=false;
-        if(candles[b].h > bHigh) bHigh=candles[b].h;
-        if(candles[b].l < bLow) bLow=candles[b].l;
+  for(var len=1; len<=3; len++){
+    var imp=candles[idx-len-1]; if(!imp) continue;
+    var impB=Math.abs(imp.c-imp.o); if(impB<=0) continue;
+    if(imp.c>imp.o){
+      var bH=-Infinity, bL=Infinity, ok=true;
+      for(var b=idx-len; b<idx; b++){
+        if(Math.abs(candles[b].c-candles[b].o)>impB*0.55 || candles[b].c<emaArr[b]) ok=false;
+        if(candles[b].h>bH) bH=candles[b].h; if(candles[b].l<bL) bL=candles[b].l;
       }
-      if(validBase && bLow >= imp.o && c0.c > c0.o && c0.c > bHigh && b0 > impBody*0.5 && c0.c > ema){
-        bullPat = '💎 RBR';
-        break;
-      }
+      if(ok && bL>=imp.o && c0.c>c0.o && c0.c>bH && b0>impB*0.5 && c0.c>ema){ bull='💎 RBR'; break; }
     }
-
-    if(imp.c < imp.o){
-      var dHigh=-Infinity, dLow=Infinity, validBaseD=true;
-      for(var d=idx-baseLen; d<idx; d++){
-        var db = Math.abs(candles[d].c - candles[d].o);
-        if(db > impBody*0.55 || candles[d].c > emaArr[d]) validBaseD=false;
-        if(candles[d].h > dHigh) dHigh=candles[d].h;
-        if(candles[d].l < dLow) dLow=candles[d].l;
+    if(imp.c<imp.o){
+      var dH=-Infinity, dL=Infinity, okD=true;
+      for(var d=idx-len; d<idx; d++){
+        if(Math.abs(candles[d].c-candles[d].o)>impB*0.55 || candles[d].c>emaArr[d]) okD=false;
+        if(candles[d].h>dH) dH=candles[d].h; if(candles[d].l<dL) dL=candles[d].l;
       }
-      if(validBaseD && dHigh <= imp.o && c0.c < c0.o && c0.c < dLow && b0 > impBody*0.5 && c0.c < ema){
-        bearPat = '💎 DBD';
-        break;
-      }
+      if(okD && dH<=imp.o && c0.c<c0.o && c0.c<dL && b0>impB*0.5 && c0.c<ema){ bear='💎 DBD'; break; }
     }
   }
-
-  return {bull:bullPat, bear:bearPat};
+  return {bull:bull, bear:bear};
 }
 
 function hitungSinyalM5(candles){
-  if(testMode || !Array.isArray(candles) || candles.length < 26) return;
-  var mult=2/(20+1), emaArr=[candles[0].c];
-  for(var i=1; i<candles.length; i++){
-    emaArr.push((candles[i].c - emaArr[i-1])*mult + emaArr[i-1]);
-  }
-
-  var livePrice = candles[candles.length-1].c;
-  updateDailyBias(livePrice);
+  if(testMode || !Array.isArray(candles) || candles.length<26) return;
+  var mult=2/21, emaArr=[candles[0].c];
+  for(var i=1; i<candles.length; i++) emaArr.push((candles[i].c-emaArr[i-1])*mult+emaArr[i-1]);
+  var live=candles[candles.length-1].c;
+  updateDailyBias(live);
+  showEmaDist(live, emaArr[emaArr.length-1]);
 
   var idx=candles.length-2, ema=emaArr[idx], prevEma=emaArr[idx-1];
-  var prev=candles[idx-1], pOp=prev.o, pHi=prev.h, pLo=prev.l, pCl=prev.c;
-  var closed=candles[idx], o=closed.o, hi=closed.h, lo=closed.l, cl=closed.c;
-  var body=Math.abs(cl-o), upperWick=hi-Math.max(o,cl), lowerWick=Math.min(o,cl)-lo;
-  var midBody=(o+cl)/2;
+  var prev=candles[idx-1], c=candles[idx], body=Math.abs(c.c-c.o);
+  var upW=c.h-Math.max(c.o,c.c), dnW=Math.min(c.o,c.c)-c.l, mid=(c.o+c.c)/2;
 
-  var pats = detectPatterns(candles, emaArr, idx);
-  var pb = E('patBadge');
+  var pats=detectPatterns(candles, emaArr, idx), pb=E('patBadge');
   if(pats.bull){ pb.className='pat bull'; pb.innerText=pats.bull; }
   else if(pats.bear){ pb.className='pat bear'; pb.innerText=pats.bear; }
   else { pb.className='pat'; pb.innerText='🔍 Scan Pola'; }
 
-  var crossCount=0, swHigh=-Infinity, swLow=Infinity, sumBody=0;
+  var cross=0, swH=-Infinity, swL=Infinity, sumB=0;
   for(var j=idx-8; j<idx; j++){
-    var cO=candles[j].o, cH=candles[j].h, cL=candles[j].l, cC=candles[j].c, cE=emaArr[j];
-    var pC2=candles[j-1].c, pE2=emaArr[j-1];
-    if((cO<=cE && cC>=cE) || (cO>=cE && cC<=cE) || (pC2<pE2 && cC>cE) || (pC2>pE2 && cC<cE)) crossCount++;
-    if(cH>swHigh) swHigh=cH;
-    if(cL<swLow) swLow=cL;
-    sumBody += Math.abs(cC-cO);
+    var cj=candles[j], ej=emaArr[j];
+    if((cj.o<=ej&&cj.c>=ej)||(cj.o>=ej&&cj.c<=ej)) cross++;
+    if(cj.h>swH) swH=cj.h; if(cj.l<swL) swL=cj.l;
+    sumB+=Math.abs(cj.c-cj.o);
   }
-  var avgSwBody = sumBody / 8;
-  var isSideways = crossCount >= 3;
-  var swBreakBuy = isSideways && (cl>o) && (cl>swHigh) && (cl>ema) && (body >= avgSwBody*1.1);
-  var swBreakSell = isSideways && (cl<o) && (cl<swLow) && (cl<ema) && (body >= avgSwBody*1.1);
+  var isSW=cross>=3, swB=isSW&&c.c>c.o&&c.c>swH&&c.c>ema&&body>=(sumB/8)*1.1;
+  var swS=isSW&&c.c<c.o&&c.c<swL&&c.c<ema&&body>=(sumB/8)*1.1;
+  E('sigSW').className=(isSW&&!swB&&!swS)?'sig sw-on':'sig sw-off';
+  E('sigSW').innerText=(isSW&&!swB&&!swS)?'SW ⚠️':'SW';
 
-  var elSW=E('sigSW');
-  if(isSideways && !swBreakBuy && !swBreakSell){ elSW.className='sig sw-on'; elSW.innerText='SW ⚠️'; }
-  else { elSW.className='sig sw-off'; elSW.innerText='SW'; }
-
-  var emaUp = ema >= prevEma, emaDn = ema <= prevEma;
-  var buyCleanBreak = (cl>o) && (o<=ema) && (midBody>=ema) && emaUp && (upperWick <= body*1.2);
-  var sellCleanBreak = (cl<o) && (o>=ema) && (midBody<=ema) && emaDn && (lowerWick <= body*1.2);
-
-  var c1WasBuyBreak = (pCl>pOp) && (pOp<=prevEma) && (((pOp+pCl)/2)>=prevEma);
-  var buyRetest = (pCl>prevEma) && (lo<=ema) && (cl>ema) && (upperWick <= body*1.2);
-  var buyFollow = c1WasBuyBreak && (o>ema) && (cl>pHi);
-
-  var c1WasSellBreak = (pCl<pOp) && (pOp>=prevEma) && (((pOp+pCl)/2)<=prevEma);
-  var sellRetest = (pCl<prevEma) && (hi>=ema) && (cl<ema) && (lowerWick <= body*1.2);
-  var sellFollow = c1WasSellBreak && (o<ema) && (cl<pLo);
-
-  var allAboveEma=true, hadRedPullback=false, waveHigh=-Infinity, hadBreakUp=false;
-  var allBelowEma=true, hadGreenPullback=false, waveLow=Infinity, hadBreakDn=false;
-  for(var m=idx-6; m<idx; m++){
-    if(candles[m].c <= emaArr[m]) allAboveEma=false;
-    if(candles[m].c < candles[m].o) hadRedPullback=true;
-    if(candles[m].h > waveHigh) waveHigh=candles[m].h;
-    if(candles[m-1] && candles[m-1].c <= emaArr[m-1] && candles[m].c > emaArr[m]) hadBreakUp=true;
-    if(candles[m].c >= emaArr[m]) allBelowEma=false;
-    if(candles[m].c > candles[m].o) hadGreenPullback=true;
-    if(candles[m].l < waveLow) waveLow=candles[m].l;
-    if(candles[m-1] && candles[m-1].c >= emaArr[m-1] && candles[m].c < emaArr[m]) hadBreakDn=true;
-  }
-  var buyContinuation = allAboveEma && hadBreakUp && hadRedPullback && (cl>o) && (cl>=waveHigh) && (upperWick <= body*1.2);
-  var sellContinuation = allBelowEma && hadBreakDn && hadGreenPullback && (cl<o) && (cl<=waveLow) && (lowerWick <= body*1.2);
+  var bClean=(c.c>c.o)&&(c.o<=ema)&&(mid>=ema)&&(ema>=prevEma)&&(upW<=body*1.2);
+  var sClean=(c.c<c.o)&&(c.o>=ema)&&(mid<=ema)&&(ema<=prevEma)&&(dnW<=body*1.2);
+  var bRet=(prev.c>prevEma)&&(c.l<=ema)&&(c.c>ema)&&(upW<=body*1.2);
+  var sRet=(prev.c<prevEma)&&(c.h>=ema)&&(c.c<ema)&&(dnW<=body*1.2);
 
   var elB=E('sigB'), elS=E('sigS');
-  if(swBreakBuy){ elB.className='sig b-on'; elB.innerText='BUY ⚡'; }
-  else if(pats.bull || buyRetest || buyFollow || buyContinuation){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
-  else if(buyCleanBreak){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
+  if(swB){ elB.className='sig b-on'; elB.innerText='BUY ⚡'; }
+  else if(pats.bull||bRet){ elB.className='sig b-on'; elB.innerText='BUY 🔥'; }
+  else if(bClean){ elB.className='sig b-on'; elB.innerText='BUY ▲'; }
   else { elB.className='sig b-off'; elB.innerText='BUY'; }
 
-  if(swBreakSell){ elS.className='sig s-on'; elS.innerText='SELL ⚡'; }
-  else if(pats.bear || sellRetest || sellFollow || sellContinuation){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
-  else if(sellCleanBreak){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
+  if(swS){ elS.className='sig s-on'; elS.innerText='SELL ⚡'; }
+  else if(pats.bear||sRet){ elS.className='sig s-on'; elS.innerText='SELL 🔥'; }
+  else if(sClean){ elS.className='sig s-on'; elS.innerText='SELL ▼'; }
   else { elS.className='sig s-off'; elS.innerText='SELL'; }
 }
+
 function cekSinyal(){
-  fetch(H+BN_VIS+'&interval=5m&limit=60')
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(k){
-      var list = k.map(function(x){
-        return {o:parseFloat(x[1]), h:parseFloat(x[2]), l:parseFloat(x[3]), c:parseFloat(x[4])};
-      });
-      hitungSinyalM5(list);
-    })
-    .catch(function(){
-      fetch(H+CC_API+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5')
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          var list = res.Data.Data.map(function(x){
-            return {o:parseFloat(x.open), h:parseFloat(x.high), l:parseFloat(x.low), c:parseFloat(x.close)};
-          });
-          hitungSinyalM5(list);
-        }).catch(function(){});
-    });
+  fetch(H+BN_URL+'&interval=5m&limit=60').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(k){
+    hitungSinyalM5(k.map(function(x){ return {o:+x[1],h:+x[2],l:+x[3],c:+x[4]}; }));
+  }).catch(function(){
+    fetch(H+CC_URL+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5').then(function(r){ return r.json(); }).then(function(res){
+      hitungSinyalM5(res.Data.Data.map(function(x){ return {o:+x.open,h:+x.high,l:+x.low,c:+x.close}; }));
+    }).catch(function(){});
+  });
 }
 
-E('sigSW').style.cursor='pointer';
 E('sigSW').onclick=function(){
-  if(testMode) return;
-  testMode=true;
+  if(testMode) return; testMode=true;
   E('patBadge').className='pat bull'; E('patBadge').innerText='💎 RBR';
-  E('sigSW').className='sig sw-on'; E('sigSW').innerText='SW ⚠️';
   E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
-  E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
-  setTimeout(function(){ testMode=false; cekSinyal(); }, 4000);
+  setTimeout(function(){ testMode=false; cekSinyal(); }, 3000);
 };
 
-E('dailyBox').style.cursor='pointer';
 E('dailyBox').onclick=function(){
-  var v=prompt('Masukkan harga OPEN Daily awal hari dari broker kamu (kosongkan untuk otomatis):');
+  var v=prompt('Open Daily XAU/USD hari ini (kosongkan untuk reset):');
   if(v===null) return;
-  var cl=v.trim().replace(',','.');
-  if(cl===''){
-    localStorage.removeItem('xau_man_d_date');
-    localStorage.removeItem('xau_man_d_open');
-    cekSinyal();
-    return;
-  }
-  var n=parseFloat(cl);
-  if(!isNaN(n) && n>0){
-    localStorage.setItem('xau_man_d_date', todayKey());
-    localStorage.setItem('xau_man_d_open', n);
-    cekSinyal();
-  }
+  var n=parseFloat(v.trim().replace(',','.'));
+  if(!v.trim()){ localStorage.removeItem('xau_man_d_date'); localStorage.removeItem('xau_man_d_open'); cacheDay=''; }
+  else if(n>0){ localStorage.setItem('xau_man_d_date', todayKey()); localStorage.setItem('xau_man_d_open', n); }
+  cekSinyal();
 };
 
-tick();
-setInterval(tick, 1000);
-cekSinyal();
-setInterval(cekSinyal, 3000);
-
-var s=D.createElement('script');
-s.src=H+TV_CDN+'/tv.js';
-s.onload=function(){ goChart(); };
-D.body.appendChild(s);
+tick(); setInterval(tick, 1000);
+cekSinyal(); setInterval(cekSinyal, 5000);
+var s=D.createElement('script'); s.src=H+TV_CDN+'/tv.js'; s.onload=function(){ goChart(); }; D.body.appendChild(s);
 </script>
 </body>
 </html>
