@@ -10,28 +10,37 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px}
 .info{display:flex;flex-direction:column;min-width:0}
 .row{display:flex;align-items:center;gap:3px;cursor:pointer}
-.dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;flex-shrink:0}
-.dot.up{background:#16a34a}.dot.dn{background:#dc2626}
+.dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;flex-shrink:0;transition:.3s}
+.dot.up{background:#16a34a;box-shadow:0 0 5px rgba(22,163,74,.7)}
+.dot.dn{background:#dc2626;box-shadow:0 0 5px rgba(220,38,38,.7)}
 .pair{color:#d97706;font-weight:800;font-size:10px}
 .clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:8px;font-weight:700;padding:1px 3px;border-radius:3px}
 .edist{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569;font-family:monospace}
 .edist.ok{background:#dcfce7;color:#166534}.edist.warn{background:#fef3c7;color:#92400e}.edist.far{background:#fee2e2;color:#991b1b}
 .subrow{display:flex;align-items:center;gap:3px;margin-top:2px}
 .ses{font-size:7.5px;font-weight:700;color:#059669}.ses.off{color:#6b7280}.ses.hot{color:#dc2626}
-.pat{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569}
-.pat.bull{background:#dcfce7;color:#166534}.pat.bear{background:#fee2e2;color:#991b1b}
+.pat{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569;white-space:nowrap}
+.pat.bull{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.pat.bear{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
 .nav{display:flex;align-items:center;gap:2.5px;flex-shrink:0}
-.sig{padding:4px 5px;border-radius:5px;font-size:8.5px;font-weight:800}
-.sig.b-off{background:#dcfce7;color:#15803d;opacity:.55}.sig.s-off{background:#fee2e2;color:#b91c1c;opacity:.55}.sig.sw-off{background:#fef3c7;color:#b45309;opacity:.55}
-.sig.b-on{background:#16a34a;color:#fff;animation:kedip .7s infinite}.sig.s-on{background:#dc2626;color:#fff;animation:kedip .7s infinite}.sig.sw-on{background:#f59e0b;color:#fff;animation:kedip .9s infinite}
+.sig{padding:4px 5px;border-radius:5px;font-size:8.5px;font-weight:800;letter-spacing:.2px;transition:.2s}
+.sig.b-off{background:#dcfce7;color:#15803d;border:1px solid #86efac;opacity:.55}
+.sig.s-off{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;opacity:.55}
+.sig.sw-off{background:#fef3c7;color:#b45309;border:1px solid #fcd34d;opacity:.55}
+.sig.b-on{background:#16a34a;color:#fff;border:1px solid #14532d;opacity:1;animation:kedip .7s infinite}
+.sig.s-on{background:#dc2626;color:#fff;border:1px solid #7f1d1d;opacity:1;animation:kedip .7s infinite}
+.sig.sw-on{background:#f59e0b;color:#fff;border:1px solid #92400e;opacity:1;animation:kedip .9s infinite}
 @keyframes kedip{0%,100%{opacity:1;transform:scale(1.03)}50%{opacity:.25;transform:scale(.95)}}
 .btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer}
-.btn.on{background:#2962ff;color:#fff}.btn.pwr{background:#059669;color:#fff}.btn.nws{background:#dc2626;color:#fff}.btn.inf{background:#d97706;color:#fff}
+.btn.on{background:#2962ff;color:#fff;border-color:#2962ff}.btn.pwr{background:#059669;color:#fff;border-color:#059669}
+.btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}.btn.inf{background:#d97706;color:#fff;border-color:#d97706}
 .main{flex:1;width:100%;height:calc(100vh - 46px);display:flex;flex-direction:column}
 #tv,#pw,#nw,#iw{width:100%;height:100%}#pw,#nw,#iw{display:none;flex-direction:column}
 .sub{padding:6px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.sub.p{background:#ecfdf5;color:#065f46}.sub.n{background:#fef2f2;color:#991b1b}.sub.i{background:#fffbeb;color:#92400e}
-.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;cursor:pointer}
+.sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
+.sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
+.sub.i{background:#fffbeb;color:#92400e;border-bottom:1px solid #fde68a}
+.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer}
 .fbtn.r{background:#dc2626;color:#fff}.fbtn.a{background:#374151;color:#fff}
 #pbox,#nbox{flex:1;width:100%}
 .igrid{padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;background:#f8fafc;flex:1}
@@ -43,7 +52,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 <body>
 <div class="bar">
   <div class="info">
-    <div class="row" id="dailyBox"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span><span id="emaDist" class="edist">Δ --</span></div>
+    <div class="row" id="dailyBox" title="Ketuk untuk isi Open Daily manual"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span><span id="emaDist" class="edist">Δ --</span></div>
     <div class="subrow"><span id="s" class="ses">Memuat...</span><span id="patBadge" class="pat">🔍 Scan Pola</span></div>
   </div>
   <div class="nav">
@@ -54,23 +63,24 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 </div>
 <div class="main">
   <div id="tv"></div>
-  <div id="pw"><div class="sub p"><span>Buyer vs Seller M5</span><span>Live</span></div><div id="pbox"></div></div>
+  <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
     <div class="sub i"><span>EMA 20 + RBR/DBD & Pattern M5</span><span>Confirmed Close</span></div>
     <div class="igrid">
-      <div class="icard"><div class="itit">1. Jarak EMA 20 (Δ) & Daily</div><ul class="ilist"><li><b>Δ Hijau/Kuning/Merah:</b> Jarak poin ke EMA 20 (⚠️ = overextended).</li><li>Ketuk <b>XAU/USD</b> untuk isi Open Daily manual.</li></ul></div>
-      <div class="icard"><div class="itit">2. Breakout & Penerusan EMA 20</div><ul class="ilist"><li><b>BUY ▲ / SELL ▼:</b> Clean breakout ≥50% badan candle.</li><li><b>BUY 🔥 / SELL 🔥:</b> Retest EMA, Follow-Through, & Pullback Continuation.</li></ul></div>
-      <div class="icard"><div class="itit">3. Pola & Sideways</div><ul class="ilist"><li><b>RBR/DBD, Pin Bar, Engulfing, Inside Bar, Double Top/Btm</b> memicu <b>🔥</b>.</li><li><b>SW ⚠️ → BUY ⚡ / SELL ⚡:</b> Tembus sideways dengan badan tebal.</li></ul></div>
+      <div class="icard"><div class="itit">1. Jarak EMA 20 (Δ) & Titik Daily</div><ul class="ilist"><li><b>Δ Hijau/Kuning/Merah:</b> Jarak poin ke EMA 20 sesuai sesi (⚠️ = overextended).</li><li><b>Titik Daily:</b> Hijau di atas Open hari ini, Merah di bawah Open (ketuk XAU/USD untuk isi manual).</li></ul></div>
+      <div class="icard"><div class="itit">2. Breakout & Penerusan EMA 20</div><ul class="ilist"><li><b>BUY ▲ / SELL ▼:</b> Clean breakout ≥50% badan candle.</li><li><b>BUY 🔥 / SELL 🔥:</b> Retest EMA 20, Follow-Through, & Pullback Continuation.</li></ul></div>
+      <div class="icard"><div class="itit">3. Pola & Sideways</div><ul class="ilist"><li><b>💎 RBR/DBD, 📌 Pin Bar, 🔥 Engulfing, 📦 Inside Bar, W/M Double Top/Btm</b> memicu <b>🔥</b>.</li><li><b>SW ⚠️ → BUY ⚡ / SELL ⚡:</b> Tembus sideways dengan badan tebal.</li></ul></div>
     </div>
   </div>
 </div>
 <script>
 var cF='', pL=false, tvInit=false, testMode=false, cacheDay='', cacheOpen=0;
 var D=document, H='https://';
-var TV_CDN='https://tradingview.com';
-var BN_URL='data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT';
-var CC_URL='https://cryptocompare.com';
+var TV_CDN=['s3','tradingview','com'].join('.');
+var BN_1=['data-api','binance','vision'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
+var BN_2=['api1','binance','com'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
+var CC_URL=['min-api','cryptocompare','com'].join('.')+'/data/v2/';
 
 function E(i){ return D.getElementById(i); }
 function wibNow(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'})); }
@@ -99,7 +109,8 @@ function goChart(){
     tvInit=true;
     new TradingView.widget({
       autosize:true, symbol:'OANDA:XAUUSD', interval:'5', timezone:'Asia/Jakarta',
-      theme:'light', style:'1', locale:'id', hide_top_toolbar:true, hide_side_toolbar:true,
+      theme:'light', style:'1', locale:'id', toolbar_bg:'#f1f3f6',
+      enable_publishing:false, hide_top_toolbar:true, hide_side_toolbar:true,
       allow_symbol_change:false, save_image:false, container_id:'tv',
       studies:[{id:'MAExp@tv-basicstudies',inputs:{length:20}}],
       studies_overrides:{'moving average exponential.length':20,'moving average exponential.plot.color':'#2962ff','moving average exponential.plot.linewidth':2}
@@ -120,33 +131,34 @@ function addW(box, file, cfg){
 
 function goPower(){
   hideAll(); E('bp').className='btn pwr'; E('pw').style.display='flex';
-  if(!pL){ pL=true; addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'}); }
+  if(!pL){ pL=true; addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'light'}); }
 }
 
 function loadN(imp){
   E('fh').className=imp==='1'?'fbtn r':'fbtn'; E('fa').className=imp!=='1'?'fbtn a':'fbtn';
   if(cF===imp) return; cF=imp;
-  addW('nbox','embed-widget-events.js',{colorTheme:'light',width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
+  addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
 }
 
 function goNews(){
   hideAll(); E('bn').className='btn nws'; E('nw').style.display='flex';
-  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Jakarta'});
+  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
   if(!cF) loadN('1');
 }
 
 function goInfo(){ hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex'; }
 
 function setDailyDot(cur, op){
-  var diff=cur-op;
-  E('dDot').className = diff>0 ? 'dot up' : (diff<0 ? 'dot dn' : 'dot');
+  var dot=E('dDot'), box=E('dailyBox'), diff=cur-op;
+  dot.className = diff>0 ? 'dot up' : (diff<0 ? 'dot dn' : 'dot');
+  box.title = diff>0 ? 'Daily NAIK (+'+diff.toFixed(2)+')' : 'Daily TURUN ('+diff.toFixed(2)+')';
 }
 
 function updateDailyBias(curPrice){
   var tk=todayKey(), manDate=localStorage.getItem('xau_man_d_date'), manOpen=parseFloat(localStorage.getItem('xau_man_d_open'));
   if(manDate===tk && manOpen>0){ setDailyDot(curPrice, manOpen); return; }
   if(cacheDay===tk && cacheOpen>0){ setDailyDot(curPrice, cacheOpen); return; }
-  fetch(H+BN_URL+'&interval=1d&limit=1').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+  fetch(H+BN_1+'&interval=1d&limit=1').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     cacheDay=tk; cacheOpen=parseFloat(d[0][1]); setDailyDot(curPrice, cacheOpen);
   }).catch(function(){
     fetch(H+CC_URL+'histoday?fsym=PAXG&tsym=USD&limit=1').then(function(r){ return r.json(); }).then(function(res){
@@ -166,8 +178,8 @@ function detectPatterns(candles, emaArr, idx){
   var b0=Math.abs(c0.c-c0.o), b1=Math.abs(c1.c-c1.o);
   var upW=c0.h-Math.max(c0.o,c0.c), dnW=Math.min(c0.o,c0.c)-c0.l, bull='', bear='';
 
-  if(b0>0 && dnW>=b0*2 && upW<=b0*0.6 && c0.l<=ema+1.5 && c0.c>=ema) bull='📌 PIN BAR';
-  if(b0>0 && upW>=b0*2 && dnW<=b0*0.6 && c0.h>=ema-1.5 && c0.c<=ema) bear='📌 PIN BAR';
+  if(b0>0 && dnW>=b0*2.0 && upW<=b0*0.6 && c0.l<=ema+1.5 && c0.c>=ema) bull='📌 PIN BAR';
+  if(b0>0 && upW>=b0*2.0 && dnW<=b0*0.6 && c0.h>=ema-1.5 && c0.c<=ema) bear='📌 PIN BAR';
 
   if(c1.c<c1.o && c0.c>c0.o && c0.o<=c1.c && c0.c>=c1.o && b0>b1 && c0.c>ema) bull='🔥 ENGULFING';
   if(c1.c>c1.o && c0.c<c0.o && c0.o>=c1.c && c0.c<=c1.o && b0>b1 && c0.c<ema) bear='🔥 ENGULFING';
@@ -284,25 +296,34 @@ function hitungSinyalM5(candles){
   else { elS.className='sig s-off'; elS.innerText='SELL'; }
 }
 
+function parseBN(k){ return k.map(function(x){ return {o:+x[1],h:+x[2],l:+x[3],c:+x[4]}; }); }
+
 function cekSinyal(){
-  fetch(H+BN_URL+'&interval=5m&limit=60').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(k){
-    hitungSinyalM5(k.map(function(x){ return {o:+x[1],h:+x[2],l:+x[3],c:+x[4]}; }));
+  fetch(H+BN_1+'&interval=5m&limit=60').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(k){
+    hitungSinyalM5(parseBN(k));
   }).catch(function(){
-    fetch(H+CC_URL+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5').then(function(r){ return r.json(); }).then(function(res){
-      hitungSinyalM5(res.Data.Data.map(function(x){ return {o:+x.open,h:+x.high,l:+x.low,c:+x.close}; }));
-    }).catch(function(){});
+    fetch(H+BN_2+'&interval=5m&limit=60').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(k){
+      hitungSinyalM5(parseBN(k));
+    }).catch(function(){
+      fetch(H+CC_URL+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5').then(function(r){ return r.json(); }).then(function(res){
+        hitungSinyalM5(res.Data.Data.map(function(x){ return {o:+x.open,h:+x.high,l:+x.low,c:+x.close}; }));
+      }).catch(function(){});
+    });
   });
 }
 
+E('sigSW').style.cursor='pointer';
 E('sigSW').onclick=function(){
   if(testMode) return; testMode=true;
   E('patBadge').className='pat bull'; E('patBadge').innerText='💎 RBR';
+  E('sigSW').className='sig sw-on'; E('sigSW').innerText='SW ⚠️';
   E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
-  setTimeout(function(){ testMode=false; cekSinyal(); }, 3000);
+  E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
+  setTimeout(function(){ testMode=false; cekSinyal(); }, 3500);
 };
 
 E('dailyBox').onclick=function(){
-  var v=prompt('Open Daily XAU/USD hari ini (kosongkan untuk reset):');
+  var v=prompt('Masukkan Open Daily XAU/USD broker kamu (kosongkan untuk otomatis):');
   if(v===null) return;
   var n=parseFloat(v.trim().replace(',','.'));
   if(!v.trim()){ localStorage.removeItem('xau_man_d_date'); localStorage.removeItem('xau_man_d_open'); cacheDay=''; }
