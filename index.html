@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
-<title>XAU/USDT Binance Real-Time Terminal (M1 | M5 | M15)</title>
+<title>XAU/USD Multi-TF Dark Terminal (M1 | M5 | M15)</title>
 <style>
 :root{
   --bg-main:#090d16;--bg-bar:#0f172a;--bg-card:#131c2e;--border:#1e293b;
@@ -123,7 +123,7 @@ html,body{
     <div class="info">
       <div class="row">
         <span id="dDot" class="dot"></span>
-        <span class="pair">XAU/USDT</span>
+        <span class="pair">XAU/USD</span>
         <span id="livePx" class="live-px">--.--</span>
         <span id="c" class="clk">--:--:--</span>
       </div>
@@ -150,25 +150,26 @@ html,body{
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M1 (1 Menit)</span>
-        <span class="chart-tag">Binance Live • EMA 20</span>
+        <span id="tag_m1" class="chart-tag">Memuat • EMA 20</span>
       </div>
       <div id="tv_m1" class="chart-canvas"></div>
     </div>
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M5 (5 Menit)</span>
-        <span class="chart-tag">Binance Live • EMA 20</span>
+        <span id="tag_m5" class="chart-tag">Memuat • EMA 20</span>
       </div>
       <div id="tv_m5" class="chart-canvas"></div>
     </div>
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M15 (15 Menit)</span>
-        <span class="chart-tag">Binance Live • EMA 20</span>
+        <span id="tag_m15" class="chart-tag">Memuat • EMA 20</span>
       </div>
       <div id="tv_m15" class="chart-canvas"></div>
     </div>
   </div>
+
   <div id="pw">
     <div class="sub p"><span>Kekuatan Buyer vs Seller (M5)</span><span>Live Technical</span></div>
     <div id="pbox"></div>
@@ -184,12 +185,12 @@ html,body{
     <div id="nbox"></div>
   </div>
   <div id="iw">
-    <div class="sub i"><span>Arsitektur Terminal XAUUSDT Real-Time</span><span>Binance Futures API</span></div>
+    <div class="sub i"><span>Arsitektur Terminal XAU/USD Real-Time</span><span>Multi-Timeframe</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Data Real-Time Langsung (Anti-Macet)</div>
         <ul class="ilist">
-          <li>Mengambil aliran harga langsung dari <b>Binance Futures (XAUUSDT)</b> via WebSocket untuk timeframe <b>M1</b>, <b>M5</b>, dan <b>M15</b> secara bersamaan.</li>
+          <li>Mengambil aliran harga langsung dari <b>Binance Futures (XAUUSDT)</b> via DNS AdGuard, serta otomatis beralih ke <b>Deriv (XAU/USD)</b> jika akses Binance terblokir.</li>
           <li>Menggunakan mesin <b>Lightweight Charts</b> dengan tema hitam pekat, tanpa volume tick, dan dilengkapi garis <b>EMA 20</b>.</li>
         </ul>
       </div>
@@ -233,7 +234,61 @@ html,body{
     }
     return emaArr;
   }
-  function initBinanceFeed(containerId,interval,isMain){
+  function updateEmaPoint(emaData,bar){
+    var mult=2/(20+1);
+    var prevEma=emaData.length>1?emaData[emaData.length-2].value:bar.close;
+    if(emaData.length&&emaData[emaData.length-1].time!==bar.time){
+      prevEma=emaData[emaData.length-1].value;
+    }
+    var newEma=bar.close*mult+prevEma*(1-mult);
+    var pt={time:bar.time,value:newEma};
+    if(emaData.length&&emaData[emaData.length-1].time===bar.time){
+      emaData[emaData.length-1]=pt;
+    }else{
+      emaData.push(pt);
+    }
+    return pt;
+  }
+  function loadDerivFallback(candleSeries,emaSeries,interval,tagId,isMain){
+    var gran=interval==='1m'?60:(interval==='5m'?300:900);
+    var candles=[],emaData=[];
+    var wsHost=['ws','derivws','com'].join('.');
+    var ws=new WebSocket('wss://'+wsHost+'/websockets/v3?app_id=1089');
+    ws.onopen=function(){
+      ws.send(JSON.stringify({
+        ticks_history:'frxXAUUSD',adjust_start_time:1,count:120,
+        end:'latest',granularity:gran,style:'candles',subscribe:1
+      }));
+    };
+    ws.onmessage=function(ev){
+      var msg=JSON.parse(ev.data);
+      if(msg.candles){
+        E(tagId).innerText='Deriv Live • EMA 20';
+        candles=msg.candles.map(function(c){
+          return{
+            time:c.epoch+WIB_OFFSET,open:parseFloat(c.open),
+            high:parseFloat(c.high),low:parseFloat(c.low),close:parseFloat(c.close)
+          };
+        });
+        candleSeries.setData(candles);
+        emaData=calcEMA(candles,20);
+        emaSeries.setData(emaData);
+        if(isMain&&candles.length)E('livePx').innerText=candles[candles.length-1].close.toFixed(2);
+      }else if(msg.ohlc){
+        var o=msg.ohlc;
+        var bar={
+          time:parseInt(o.open_time,10)+WIB_OFFSET,open:parseFloat(o.open),
+          high:parseFloat(o.high),low:parseFloat(o.low),close:parseFloat(o.close)
+        };
+        candleSeries.update(bar);
+        if(candles.length&&candles[candles.length-1].time===bar.time)candles[candles.length-1]=bar;
+        else candles.push(bar);
+        emaSeries.update(updateEmaPoint(emaData,bar));
+        if(isMain)E('livePx').innerText=bar.close.toFixed(2);
+      }
+    };
+  }
+  function initFeed(containerId,interval,tagId,isMain){
     var el=E(containerId);
     var chart=LightweightCharts.createChart(el,{
       autoSize:true,
@@ -251,9 +306,13 @@ html,body{
       color:'#38bdf8',lineWidth:2,priceLineVisible:false,lastValueVisible:false
     });
     var candles=[],emaData=[];
-    fetch('https://binance.com')
-      .then(function(r){return r.json();})
+    var bnRest=['fapi','binance','com'].join('.');
+    var bnWs=['fstream','binance','com'].join('.');
+    var apiUrl=H+bnRest+'/fapi/v1/klines?symbol=XAUUSDT&interval='+interval+'&limit=120';
+    fetch(apiUrl)
+      .then(function(r){if(!r.ok)throw new Error('HTTP');return r.json();})
       .then(function(rows){
+        E(tagId).innerText='Binance Live • EMA 20';
         candles=rows.map(function(d){
           return{
             time:Math.floor(d[0]/1000)+WIB_OFFSET,
@@ -265,7 +324,7 @@ html,body{
         emaData=calcEMA(candles,20);
         emaSeries.setData(emaData);
         if(isMain&&candles.length)E('livePx').innerText=candles[candles.length-1].close.toFixed(2);
-        var ws=new WebSocket('wss://https://binance.com);
+        var ws=new WebSocket('wss://'+bnWs+'/ws/xauusdt@kline_'+interval);
         ws.onmessage=function(ev){
           var msg=JSON.parse(ev.data);
           if(!msg.k)return;
@@ -276,31 +335,17 @@ html,body{
             low:parseFloat(k.l),close:parseFloat(k.c)
           };
           candleSeries.update(bar);
-          if(candles.length&&candles[candles.length-1].time===bar.time){
-            candles[candles.length-1]=bar;
-          }else{
-            candles.push(bar);
-          }
-          var mult=2/(20+1);
-          var prevEma=emaData.length>1?emaData[emaData.length-2].value:bar.close;
-          if(emaData.length&&emaData[emaData.length-1].time!==bar.time){
-            prevEma=emaData[emaData.length-1].value;
-          }
-          var newEma=bar.close*mult+prevEma*(1-mult);
-          var emaPoint={time:bar.time,value:newEma};
-          emaSeries.update(emaPoint);
-          if(emaData.length&&emaData[emaData.length-1].time===bar.time){
-            emaData[emaData.length-1]=emaPoint;
-          }else{
-            emaData.push(emaPoint);
-          }
+          if(candles.length&&candles[candles.length-1].time===bar.time)candles[candles.length-1]=bar;
+          else candles.push(bar);
+          emaSeries.update(updateEmaPoint(emaData,bar));
           if(isMain)E('livePx').innerText=bar.close.toFixed(2);
         };
       })
       .catch(function(){
-        el.innerHTML='<div style="color:#f87171;font-size:11px;padding:12px;">Gagal terhubung ke Binance Futures. Pastikan jaringan tidak memblokir domain Binance.</div>';
+        loadDerivFallback(candleSeries,emaSeries,interval,tagId,isMain);
       });
   }
+
   function tick(){
     var nowWIB=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
     var h=nowWIB.getHours(),m=nowWIB.getMinutes(),s=nowWIB.getSeconds(),w=nowWIB.getDay();
@@ -322,9 +367,9 @@ html,body{
     hideAll();E('b5').className='btn on';E('tv-grid').style.display='grid';
     if(!chartInit&&typeof LightweightCharts!=='undefined'){
       chartInit=true;
-      initBinanceFeed('tv_m1','1m',true);
-      initBinanceFeed('tv_m5','5m',false);
-      initBinanceFeed('tv_m15','15m',false);
+      initFeed('tv_m1','1m','tag_m1',true);
+      initFeed('tv_m5','5m','tag_m5',false);
+      initFeed('tv_m15','15m','tag_m15',false);
     }
   };
   function addW(boxId,file,cfg){
@@ -379,8 +424,14 @@ html,body{
     setTimeout(function(){testMode=false;window.SignalEngine.reset();},3000);
   };
   tick();setInterval(tick,1000);
-  window.goChart();
+  var lwScript=D.createElement('script');
+  lwScript.src=H+['unpkg','com'].join('.')+'/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';
+  lwScript.onload=function(){window.goChart();};
+  D.body.appendChild(lwScript);
 })();
 </script>
 </body>
 </html>
+
+
+
