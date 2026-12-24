@@ -39,6 +39,7 @@ html,body{
 .badge.bull{display:inline-block;background:#064e3b;color:#6ee7b7;border:1px solid #059669}
 .badge.bear{display:inline-block;background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
 .badge.warn{display:inline-block;background:#78350f;color:#fde68a;border:1px solid #d97706}
+
 .sigs{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .sig{padding:5px 7px;border-radius:5px;font-size:9.5px;font-weight:800;letter-spacing:.3px;transition:all .2s ease;user-select:none;text-align:center}
 .sig.sw-off{background:#451a03;color:#fbbf24;border:1px solid #92400e;opacity:.85;cursor:pointer}
@@ -117,6 +118,7 @@ html,body{
 .tag-r{background:#7f1d1d;color:#fca5a5;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
 </style>
 </head>
+
 <body>
 <header class="bar">
   <div class="bar-top">
@@ -185,26 +187,25 @@ html,body{
     <div id="nbox"></div>
   </div>
   <div id="iw">
-    <div class="sub i"><span>Arsitektur Terminal XAU/USD Real-Time</span><span>Multi-Timeframe</span></div>
+    <div class="sub i"><span>Arsitektur Terminal XAU/USD</span><span>Multi-Timeframe</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Data Real-Time Langsung (Anti-Macet)</div>
+        <div class="itit">1. Data Real-Time Langsung</div>
         <ul class="ilist">
-          <li>Mengambil aliran harga langsung dari <b>Binance Futures (XAUUSDT)</b> via DNS AdGuard, serta otomatis beralih ke <b>Deriv (XAU/USD)</b> jika akses Binance terblokir.</li>
-          <li>Menggunakan mesin <b>Lightweight Charts</b> dengan tema hitam pekat, tanpa volume tick, dan dilengkapi garis <b>EMA 20</b>.</li>
+          <li>Mengambil harga live dari Binance Futures (XAUUSDT) atau otomatis pindah ke Deriv (XAU/USD).</li>
+          <li>Menggunakan Lightweight Charts tema hitam, tanpa volume tick, plus garis EMA 20.</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Slot Sinyal &amp; Sistem Notifikasi</div>
+        <div class="itit">2. Slot Sinyal &amp; Notifikasi</div>
         <ul class="ilist">
-          <li><span class="tag-g">BUY 🔥</span> dan <span class="tag-r">SELL 🔥</span> dalam mode standby, siap dihubungkan ke logika sinyal kapan saja.</li>
-          <li>Klik tombol <b>SW</b> di bagian atas kapan saja untuk menguji animasi kedip sinyal dan notifikasi suara.</li>
+          <li><span class="tag-g">BUY</span> dan <span class="tag-r">SELL</span> dalam mode standby.</li>
+          <li>Klik tombol <b>SW</b> di header untuk menguji animasi kedip dan suara.</li>
         </ul>
       </div>
     </div>
   </div>
 </main>
-<script src="https://unpkg.com"></script>
 <script>
 (function(){
   'use strict';
@@ -291,12 +292,18 @@ html,body{
   function initFeed(containerId,interval,tagId,isMain){
     var el=E(containerId);
     var chart=LightweightCharts.createChart(el,{
-      autoSize:true,
+      width:el.clientWidth||300,
+      height:el.clientHeight||200,
       layout:{background:{type:'solid',color:'#0b0f19'},textColor:'#94a3b8',fontSize:10},
       grid:{vertLines:{color:'#161e2e'},horzLines:{color:'#161e2e'}},
       crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
       rightPriceScale:{borderColor:'#1e293b'},
       timeScale:{borderColor:'#1e293b',timeVisible:true,secondsVisible:false}
+    });
+    window.addEventListener('resize',function(){
+      if(el.clientWidth>0&&el.clientHeight>0){
+        chart.applyOptions({width:el.clientWidth,height:el.clientHeight});
+      }
     });
     var candleSeries=chart.addCandlestickSeries({
       upColor:'#22c55e',downColor:'#ef4444',borderVisible:false,
@@ -345,19 +352,18 @@ html,body{
         loadDerivFallback(candleSeries,emaSeries,interval,tagId,isMain);
       });
   }
-
   function tick(){
     var nowWIB=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
     var h=nowWIB.getHours(),m=nowWIB.getMinutes(),s=nowWIB.getSeconds(),w=nowWIB.getDay();
     E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
     var sesEl=E('s');
     sesEl.className='ses';
-    if((w===6&&h>=4)||w===0||(w===1&&h<5)){sesEl.innerText='⏸️ Pasar Tutup';sesEl.classList.add('off');}
-    else if(h>=19&&h<23){sesEl.innerText='🔥 London + NY';sesEl.classList.add('hot');}
-    else if(h>=14&&h<19){sesEl.innerText='🟢 Sesi London';}
-    else if(h>=23||h<4){sesEl.innerText='🔵 Sesi NY';}
-    else if(h>=6&&h<14){sesEl.innerText='🟡 Sesi Asia';}
-    else{sesEl.innerText='⚪ Transisi';sesEl.classList.add('off');}
+    if((w===6&&h>=4)||w===0||(w===1&&h<5)){sesEl.innerText='Pasar Tutup';sesEl.classList.add('off');}
+    else if(h>=19&&h<23){sesEl.innerText='London + NY';sesEl.classList.add('hot');}
+    else if(h>=14&&h<19){sesEl.innerText='Sesi London';}
+    else if(h>=23||h<4){sesEl.innerText='Sesi NY';}
+    else if(h>=6&&h<14){sesEl.innerText='Sesi Asia';}
+    else{sesEl.innerText='Transisi';sesEl.classList.add('off');}
   }
   function hideAll(){
     ['b5','bp','bn','bi'].forEach(function(id){E(id).className='btn';});
@@ -391,7 +397,7 @@ html,body{
   };
   window.goNews=function(){
     hideAll();E('bn').className='btn nws';E('nw').style.display='flex';
-    E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+    E('tgl').innerText=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
     if(!cF)window.loadN('1');
   };
   window.goInfo=function(){hideAll();E('bi').className='btn inf';E('iw').style.display='flex';};
@@ -399,14 +405,14 @@ html,body{
     hasActiveSignal:false,
     setBuy:function(label){
       this.hasActiveSignal=true;E('dDot').className='dot up';
-      E('statusBadge').className='badge bull';E('statusBadge').innerText=label||'🔺 BUY SIGNAL';
-      E('sigSW').className='sig sw-on';E('sigB').className='sig b-on';E('sigB').innerText='BUY 🔥';
+      E('statusBadge').className='badge bull';E('statusBadge').innerText=label||'BUY SIGNAL';
+      E('sigSW').className='sig sw-on';E('sigB').className='sig b-on';E('sigB').innerText='BUY';
       E('sigS').className='sig s-off';E('sigS').innerText='SELL';playAlertTone('buy');
     },
     setSell:function(label){
       this.hasActiveSignal=true;E('dDot').className='dot dn';
-      E('statusBadge').className='badge bear';E('statusBadge').innerText=label||'🔻 SELL SIGNAL';
-      E('sigSW').className='sig sw-on';E('sigS').className='sig s-on';E('sigS').innerText='SELL 🔥';
+      E('statusBadge').className='badge bear';E('statusBadge').innerText=label||'SELL SIGNAL';
+      E('sigSW').className='sig sw-on';E('sigS').className='sig s-on';E('sigS').innerText='SELL';
       E('sigB').className='sig b-off';E('sigB').innerText='BUY';playAlertTone('sell');
     },
     reset:function(){
@@ -418,20 +424,17 @@ html,body{
   };
   E('sigSW').onclick=function(){
     if(testMode)return;testMode=true;playAlertTone('buy');
-    E('sigSW').className='sig sw-on';E('sigB').className='sig b-on';E('sigB').innerText='BUY 🔥';
-    E('sigS').className='sig s-on';E('sigS').innerText='SELL 🔥';
-    E('statusBadge').className='badge warn';E('statusBadge').innerText='🔔 TEST MODE';
+    E('sigSW').className='sig sw-on';E('sigB').className='sig b-on';E('sigB').innerText='BUY';
+    E('sigS').className='sig s-on';E('sigS').innerText='SELL';
+    E('statusBadge').className='badge warn';E('statusBadge').innerText='TEST MODE';
     setTimeout(function(){testMode=false;window.SignalEngine.reset();},3000);
   };
   tick();setInterval(tick,1000);
   var lwScript=D.createElement('script');
-  lwScript.src=H+['unpkg','com'].join('.')+'/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';
+  lwScript.src='https://jsdelivr.net';
   lwScript.onload=function(){window.goChart();};
   D.body.appendChild(lwScript);
 })();
 </script>
 </body>
 </html>
-
-
-
