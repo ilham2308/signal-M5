@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
-<title>XAU/USD M5 Pro Terminal</title>
+<title>XAU/USD Multi-TF Pro Terminal (M1 | M5 | M15)</title>
 <style>
 :root{
   --bg-main:#ffffff;--bg-bar:#f8fafc;--bg-card:#ffffff;--border:#e2e8f0;
@@ -61,8 +61,44 @@ html,body{
   .btn{padding:5px 10px;font-size:10px}
 }
 .main{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
-#tv,#pw,#nw,#iw{width:100%;height:100%}
-#pw,#nw,#iw{display:none;flex-direction:column}
+#tv-grid{
+  width:100%;height:100%;
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:repeat(3,1fr);
+  gap:4px;
+  padding:4px;
+  background:#cbd5e1;
+}
+@media(min-width:768px){
+  #tv-grid{
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:1fr;
+  }
+}
+.chart-box{
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:4px;
+  overflow:hidden;
+  min-height:0;
+  min-width:0;
+}
+.chart-hdr{
+  background:#f1f5f9;
+  border-bottom:1px solid #e2e8f0;
+  padding:3px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+}
+.chart-title{font-size:10.5px;font-weight:800;color:var(--text-dark);letter-spacing:.3px}
+.chart-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:#dbeafe;color:#1d4ed8}
+.chart-canvas{flex:1;width:100%;min-height:0}
+#pw,#nw,#iw{width:100%;height:100%;display:none;flex-direction:column}
 .sub{padding:7px 10px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
 .sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
@@ -101,14 +137,36 @@ html,body{
     </div>
   </div>
   <nav class="nav">
-    <button id="b5" class="btn on" type="button" onclick="goChart()">M5</button>
+    <button id="b5" class="btn on" type="button" onclick="goChart()">Charts</button>
     <button id="bp" class="btn" type="button" onclick="goPower()">Power</button>
     <button id="bn" class="btn" type="button" onclick="goNews()">News</button>
     <button id="bi" class="btn" type="button" onclick="goInfo()">Info</button>
   </nav>
 </header>
 <main class="main">
-  <div id="tv"></div>
+  <div id="tv-grid">
+    <div class="chart-box">
+      <div class="chart-hdr">
+        <span class="chart-title">CHART M1 (1 Menit)</span>
+        <span class="chart-tag">Scalping • EMA 20</span>
+      </div>
+      <div id="tv_m1" class="chart-canvas"></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-hdr">
+        <span class="chart-title">CHART M5 (5 Menit)</span>
+        <span class="chart-tag">Utama • EMA 20</span>
+      </div>
+      <div id="tv_m5" class="chart-canvas"></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-hdr">
+        <span class="chart-title">CHART M15 (15 Menit)</span>
+        <span class="chart-tag">Tren • EMA 20</span>
+      </div>
+      <div id="tv_m15" class="chart-canvas"></div>
+    </div>
+  </div>
   <div id="pw">
     <div class="sub p"><span>Kekuatan Buyer vs Seller (M5)</span><span>Live Technical</span></div>
     <div id="pbox"></div>
@@ -124,12 +182,12 @@ html,body{
     <div id="nbox"></div>
   </div>
   <div id="iw">
-    <div class="sub i"><span>Arsitektur Terminal OANDA:XAUUSD</span><span>Standby Mode</span></div>
+    <div class="sub i"><span>Arsitektur Terminal OANDA:XAUUSD</span><span>Multi-Timeframe</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Status Chart &amp; Indikator Utama</div>
+        <div class="itit">1. Multi-Chart 3 Timeframe (M1, M5, M15)</div>
         <ul class="ilist">
-          <li>Chart utama dan tab Power memakai simbol <b>OANDA:XAUUSD</b> pada timeframe <b>M5</b> lengkap dengan <b>EMA 20 (Garis Biru)</b>.</li>
+          <li>Layar utama menampilkan 3 timeframe sekaligus (<b>M1</b>, <b>M5</b>, dan <b>M15</b>) untuk simbol <b>OANDA:XAUUSD</b> lengkap dengan <b>EMA 20 (Garis Biru)</b>.</li>
           <li>Indikator siklus di header menghitung posisi candle M5 dalam blok 15 menit secara real-time (<b>1/3</b>, <b>2/3</b>, dan <b>3/3</b>).</li>
         </ul>
       </div>
@@ -184,19 +242,24 @@ html,body{
   }
   function hideAll(){
     ['b5','bp','bn','bi'].forEach(function(id){E(id).className='btn';});
-    ['tv','pw','nw','iw'].forEach(function(id){E(id).style.display='none';});
+    ['tv-grid','pw','nw','iw'].forEach(function(id){E(id).style.display='none';});
+  }
+  function createTVWidget(containerId,intervalCode){
+    new TradingView.widget({
+      autosize:true,symbol:'OANDA:XAUUSD',interval:intervalCode,timezone:'Asia/Jakarta',
+      theme:'light',style:'1',locale:'id',toolbar_bg:'#f8fafc',enable_publishing:false,
+      hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,
+      container_id:containerId,studies:['MAExp@tv-basicstudies'],
+      studies_overrides:{'moving average exponential.length':20,'moving average exponential.plot.color':'#2563eb','moving average exponential.plot.linewidth':2}
+    });
   }
   window.goChart=function(){
-    hideAll();E('b5').className='btn on';E('tv').style.display='block';
+    hideAll();E('b5').className='btn on';E('tv-grid').style.display='grid';
     if(!tvInit&&typeof TradingView!=='undefined'){
       tvInit=true;
-      new TradingView.widget({
-        autosize:true,symbol:'OANDA:XAUUSD',interval:'5',timezone:'Asia/Jakarta',
-        theme:'light',style:'1',locale:'id',toolbar_bg:'#f8fafc',enable_publishing:false,
-        hide_top_toolbar:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,
-        container_id:'tv',studies:['MAExp@tv-basicstudies'],
-        studies_overrides:{'moving average exponential.length':20,'moving average exponential.plot.color':'#2563eb','moving average exponential.plot.linewidth':2}
-      });
+      createTVWidget('tv_m1','1');
+      createTVWidget('tv_m5','5');
+      createTVWidget('tv_m15','15');
     }
   };
   function addW(boxId,file,cfg){
