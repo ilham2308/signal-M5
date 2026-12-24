@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
-<title>XAU/USD Multi-TF Dark Terminal (M1 | M5 | M15)</title>
+<title>XAU/USD OANDA Multi-TF Terminal (M1 | M5 | M15)</title>
 <style>
 :root{
   --bg-main:#090d16;--bg-bar:#0f172a;--bg-card:#131c2e;--border:#1e293b;
@@ -29,7 +29,6 @@ html,body{
 .dot.up{background:var(--green);box-shadow:0 0 7px rgba(34,197,94,.85)}
 .dot.dn{background:var(--red);box-shadow:0 0 7px rgba(239,68,68,.85)}
 .pair{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.3px}
-.live-px{background:#1e293b;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:800;padding:1.5px 6px;border-radius:4px;border:1px solid #334155}
 .clk{background:#1e293b;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:4px}
 .subrow{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
 .ses{font-size:9.5px;font-weight:700;color:#34d399;white-space:nowrap}
@@ -66,39 +65,43 @@ html,body{
   width:100%;height:100%;
   display:grid;
   grid-template-columns:1fr;
-  grid-template-rows:repeat(3,1fr);
-  gap:4px;
-  padding:4px;
+  grid-auto-rows:minmax(245px, 1fr);
+  gap:5px;
+  padding:5px;
   background:#020617;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
 }
 @media(min-width:768px){
   #tv-grid{
     grid-template-columns:repeat(3,1fr);
     grid-template-rows:1fr;
+    overflow-y:hidden;
   }
 }
 .chart-box{
   display:flex;
   flex-direction:column;
-  background:#0b0f19;
+  background:#131722;
   border:1px solid #1e293b;
-  border-radius:4px;
+  border-radius:5px;
   overflow:hidden;
-  min-height:0;
+  min-height:245px;
   min-width:0;
 }
+@media(min-width:768px){.chart-box{min-height:0}}
 .chart-hdr{
   background:#0f172a;
   border-bottom:1px solid #1e293b;
-  padding:3px 8px;
+  padding:4px 8px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   flex-shrink:0;
 }
 .chart-title{font-size:10.5px;font-weight:800;color:#f1f5f9;letter-spacing:.3px}
-.chart-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:#1e3a8a;color:#93c5fd}
-.chart-canvas{flex:1;width:100%;min-height:0;position:relative}
+.chart-tag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;background:#1e3a8a;color:#93c5fd}
+.chart-canvas{flex:1;width:100%;min-height:0}
 #pw,#nw,#iw{width:100%;height:100%;display:none;flex-direction:column;background:#090d16}
 .sub{padding:7px 10px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .sub.p{background:#064e3b;color:#6ee7b7;border-bottom:1px solid #047857}
@@ -124,7 +127,6 @@ html,body{
       <div class="row">
         <span id="dDot" class="dot"></span>
         <span class="pair">XAU/USD</span>
-        <span id="livePx" class="live-px">--.--</span>
         <span id="c" class="clk">--:--:--</span>
       </div>
       <div class="subrow">
@@ -150,21 +152,21 @@ html,body{
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M1 (1 Menit)</span>
-        <span id="tag_m1" class="chart-tag">Memuat • EMA 20</span>
+        <span class="chart-tag">OANDA • EMA 20</span>
       </div>
       <div id="tv_m1" class="chart-canvas"></div>
     </div>
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M5 (5 Menit)</span>
-        <span id="tag_m5" class="chart-tag">Memuat • EMA 20</span>
+        <span class="chart-tag">OANDA • EMA 20</span>
       </div>
       <div id="tv_m5" class="chart-canvas"></div>
     </div>
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M15 (15 Menit)</span>
-        <span id="tag_m15" class="chart-tag">Memuat • EMA 20</span>
+        <span class="chart-tag">OANDA • EMA 20</span>
       </div>
       <div id="tv_m15" class="chart-canvas"></div>
     </div>
@@ -184,20 +186,20 @@ html,body{
     <div id="nbox"></div>
   </div>
   <div id="iw">
-    <div class="sub i"><span>Terminal XAU/USD</span><span>Multi-TF</span></div>
+    <div class="sub i"><span>Terminal OANDA:XAUUSD</span><span>Clean Multi-TF</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Multi-Chart Real-Time</div>
+        <div class="itit">1. Multi-Chart TradingView OANDA:XAUUSD</div>
         <ul class="ilist">
-          <li>Data langsung dari Binance Futures (XAUUSDT) dengan cadangan otomatis Deriv (XAU/USD).</li>
-          <li>Mesin Canvas ringan tema gelap, tanpa volume tick, dilengkapi garis EMA 20.</li>
+          <li>Menampilkan 3 timeframe (<b>M1</b>, <b>M5</b>, dan <b>M15</b>) dengan tema hitam pekat, hanya <b>Candlestick + EMA 20</b> tanpa volume dan tanpa legend pengganggu.</li>
+          <li>Tinggi setiap chart diatur proporsional untuk layar HP dan bisa dicubit (pinch-to-zoom) langsung di dalam masing-masing chart.</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Sinyal &amp; Notifikasi</div>
+        <div class="itit">2. Slot Sinyal &amp; Notifikasi</div>
         <ul class="ilist">
           <li><span class="tag-g">BUY</span> dan <span class="tag-r">SELL</span> dalam mode standby.</li>
-          <li>Klik <b>SW</b> di atas untuk tes kedip sinyal dan suara.</li>
+          <li>Klik tombol <b>SW</b> di atas untuk tes animasi kedip dan notifikasi suara.</li>
         </ul>
       </div>
     </div>
@@ -206,9 +208,8 @@ html,body{
 <script>
 (function(){
   'use strict';
-  var cF='',pL=false,chartInit=false,testMode=false,D=document,H='https://';
+  var cF='',pL=false,tvInit=false,testMode=false,D=document,H='https://';
   var TV_CDN=['s3','tradingview','com'].join('.');
-  var WIB_OFFSET=7*3600;
   function E(id){return D.getElementById(id);}
   function playAlertTone(type){
     try{
@@ -224,155 +225,60 @@ html,body{
       osc.start();osc.stop(ctx.currentTime+0.23);
     }catch(e){}
   }
-  function calcEMA(candles,period){
-    if(!candles.length)return[];
-    var k=2/(period+1),emaArr=[],ema=candles[0].close;
-    for(var i=0;i<candles.length;i++){
-      if(i>0)ema=candles[i].close*k+ema*(1-k);
-      emaArr.push(ema);
-    }
-    return emaArr;
-  }
-  function createNativeChart(containerId){
-    var el=E(containerId);
-    el.innerHTML='';
-    var cvs=D.createElement('canvas');
-    cvs.style.cssText='width:100%;height:100%;display:block';
-    el.appendChild(cvs);
-    var ctx=cvs.getContext('2d');
-    var state={candles:[],ema:[]};
-    function draw(){
-      var w=el.clientWidth,h=el.clientHeight;
-      if(!w||!h)return;
-      var dpr=window.devicePixelRatio||1;
-      if(cvs.width!==Math.floor(w*dpr)||cvs.height!==Math.floor(h*dpr)){
-        cvs.width=Math.floor(w*dpr);cvs.height=Math.floor(h*dpr);
+  function createCleanOandaChart(containerId,intervalCode){
+    new TradingView.widget({
+      autosize:true,
+      symbol:'OANDA:XAUUSD',
+      interval:intervalCode,
+      timezone:'Asia/Jakarta',
+      theme:'dark',
+      style:'1',
+      locale:'id',
+      toolbar_bg:'#131722',
+      enable_publishing:false,
+      hide_top_toolbar:true,
+      hide_side_toolbar:true,
+      hide_legend:true,
+      hide_volume:true,
+      allow_symbol_change:false,
+      save_image:false,
+      container_id:containerId,
+      disabled_features:[
+        'header_widget',
+        'left_toolbar',
+        'control_bar',
+        'timeframes_toolbar',
+        'legend_widget',
+        'legend_context_menu',
+        'display_market_status',
+        'volume_force_overlay',
+        'create_volume_indicator_by_default',
+        'symbol_info',
+        'border_around_the_chart'
+      ],
+      overrides:{
+        'paneProperties.background':'#131722',
+        'paneProperties.backgroundType':'solid',
+        'paneProperties.vertGridProperties.color':'#1c2230',
+        'paneProperties.horzGridProperties.color':'#1c2230',
+        'paneProperties.topMargin':12,
+        'paneProperties.bottomMargin':10,
+        'scalesProperties.fontSize':10,
+        'scalesProperties.textColor':'#94a3b8',
+        'mainSeriesProperties.candleStyle.upColor':'#22c55e',
+        'mainSeriesProperties.candleStyle.downColor':'#ef4444',
+        'mainSeriesProperties.candleStyle.borderUpColor':'#22c55e',
+        'mainSeriesProperties.candleStyle.borderDownColor':'#ef4444',
+        'mainSeriesProperties.candleStyle.wickUpColor':'#22c55e',
+        'mainSeriesProperties.candleStyle.wickDownColor':'#ef4444'
+      },
+      studies:['MAExp@tv-basicstudies'],
+      studies_overrides:{
+        'moving average exponential.length':20,
+        'moving average exponential.plot.color':'#38bdf8',
+        'moving average exponential.plot.linewidth':2
       }
-      ctx.save();ctx.scale(dpr,dpr);
-      ctx.fillStyle='#0b0f19';ctx.fillRect(0,0,w,h);
-      var data=state.candles,ema=state.ema;
-      if(!data.length){ctx.restore();return;}
-      var padR=52,padT=10,padB=18,cw=w-padR,ch=h-padT-padB;
-      var maxBars=Math.max(25,Math.floor(cw/7));
-      var start=Math.max(0,data.length-maxBars);
-      var vis=data.slice(start),visEma=ema.slice(start);
-      var minP=Infinity,maxP=-Infinity;
-      for(var i=0;i<vis.length;i++){
-        if(vis[i].low<minP)minP=vis[i].low;
-        if(vis[i].high>maxP)maxP=vis[i].high;
-        if(visEma[i]!==undefined){
-          if(visEma[i]<minP)minP=visEma[i];
-          if(visEma[i]>maxP)maxP=visEma[i];
-        }
-      }
-      var rng=(maxP-minP)||1;
-      minP-=rng*0.06;maxP+=rng*0.06;rng=maxP-minP;
-      function yOf(p){return padT+ch-((p-minP)/rng)*ch;}
-      ctx.strokeStyle='#161e2e';ctx.lineWidth=1;
-      ctx.fillStyle='#64748b';ctx.font='9px ui-monospace,monospace';ctx.textAlign='left';
-      for(var g=0;g<=4;g++){
-        var gp=minP+(rng*g/4),gy=Math.round(yOf(gp))+0.5;
-        ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(cw,gy);ctx.stroke();
-        ctx.fillText(gp.toFixed(2),cw+4,gy+3);
-      }
-      var step=cw/vis.length,bw=Math.max(2,step*0.65);
-      for(var j=0;j<vis.length;j++){
-        var b=vis[j],x=j*step+step/2,up=b.close>=b.open;
-        var col=up?'#22c55e':'#ef4444';
-        ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1;
-        ctx.beginPath();ctx.moveTo(x,yOf(b.high));ctx.lineTo(x,yOf(b.low));ctx.stroke();
-        var yO=yOf(b.open),yC=yOf(b.close),bh=Math.max(1.5,Math.abs(yC-yO));
-        ctx.fillRect(x-bw/2,Math.min(yO,yC),bw,bh);
-      }
-      if(visEma.length){
-        ctx.strokeStyle='#38bdf8';ctx.lineWidth=1.6;ctx.beginPath();
-        for(var e=0;e<visEma.length;e++){
-          var ex=e*step+step/2,ey=yOf(visEma[e]);
-          if(e===0)ctx.moveTo(ex,ey);else ctx.lineTo(ex,ey);
-        }
-        ctx.stroke();
-      }
-      var last=vis[vis.length-1],ly=yOf(last.close);
-      ctx.strokeStyle='rgba(56,189,248,0.45)';ctx.setLineDash([3,3]);
-      ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(cw,ly);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle=last.close>=last.open?'#16a34a':'#dc2626';
-      ctx.fillRect(cw+1,ly-7,padR-2,14);
-      ctx.fillStyle='#fff';ctx.font='bold 9px ui-monospace,monospace';
-      ctx.fillText(last.close.toFixed(2),cw+4,ly+3);
-      ctx.fillStyle='#64748b';ctx.textAlign='center';
-      var tStep=Math.max(1,Math.floor(vis.length/4));
-      for(var t=0;t<vis.length;t+=tStep){
-        var dt=new Date(vis[t].time*1000);
-        var hh=('0'+dt.getUTCHours()).slice(-2),mm=('0'+dt.getUTCMinutes()).slice(-2);
-        ctx.fillText(hh+':'+mm,t*step+step/2,h-5);
-      }
-      ctx.restore();
-    }
-    window.addEventListener('resize',draw);
-    return{
-      setData:function(c){state.candles=c;state.ema=calcEMA(c,20);draw();},
-      update:function(bar){
-        var c=state.candles;
-        if(c.length&&c[c.length-1].time===bar.time)c[c.length-1]=bar;
-        else{c.push(bar);if(c.length>150)c.shift();}
-        state.ema=calcEMA(c,20);draw();
-      }
-    };
-  }
-  function loadDerivFallback(chartObj,interval,tagId,isMain){
-    var gran=interval==='1m'?60:(interval==='5m'?300:900);
-    var wsHost=['ws','derivws','com'].join('.');
-    var ws=new WebSocket('wss://'+wsHost+'/websockets/v3?app_id=1089');
-    ws.onopen=function(){
-      ws.send(JSON.stringify({
-        ticks_history:'frxXAUUSD',adjust_start_time:1,count:100,
-        end:'latest',granularity:gran,style:'candles',subscribe:1
-      }));
-    };
-    ws.onmessage=function(ev){
-      var msg=JSON.parse(ev.data);
-      if(msg.candles){
-        E(tagId).innerText='Deriv Live • EMA 20';
-        var arr=msg.candles.map(function(c){
-          return{time:c.epoch+WIB_OFFSET,open:+c.open,high:+c.high,low:+c.low,close:+c.close};
-        });
-        chartObj.setData(arr);
-        if(isMain&&arr.length)E('livePx').innerText=arr[arr.length-1].close.toFixed(2);
-      }else if(msg.ohlc){
-        var o=msg.ohlc;
-        var bar={time:parseInt(o.open_time,10)+WIB_OFFSET,open:+o.open,high:+o.high,low:+o.low,close:+o.close};
-        chartObj.update(bar);
-        if(isMain)E('livePx').innerText=bar.close.toFixed(2);
-      }
-    };
-  }
-  function initFeed(containerId,interval,tagId,isMain){
-    var chartObj=createNativeChart(containerId);
-    var bnRest=['fapi','binance','com'].join('.');
-    var bnWs=['fstream','binance','com'].join('.');
-    var apiUrl=H+bnRest+'/fapi/v1/klines?symbol=XAUUSDT&interval='+interval+'&limit=100';
-    fetch(apiUrl)
-      .then(function(r){if(!r.ok)throw new Error('HTTP');return r.json();})
-      .then(function(rows){
-        E(tagId).innerText='Binance Live • EMA 20';
-        var arr=rows.map(function(d){
-          return{time:Math.floor(d[0]/1000)+WIB_OFFSET,open:+d[1],high:+d[2],low:+d[3],close:+d[4]};
-        });
-        chartObj.setData(arr);
-        if(isMain&&arr.length)E('livePx').innerText=arr[arr.length-1].close.toFixed(2);
-        var ws=new WebSocket('wss://'+bnWs+'/ws/xauusdt@kline_'+interval);
-        ws.onmessage=function(ev){
-          var msg=JSON.parse(ev.data);
-          if(!msg.k)return;
-          var k=msg.k;
-          var bar={time:Math.floor(k.t/1000)+WIB_OFFSET,open:+k.o,high:+k.h,low:+k.l,close:+k.c};
-          chartObj.update(bar);
-          if(isMain)E('livePx').innerText=bar.close.toFixed(2);
-        };
-      })
-      .catch(function(){
-        loadDerivFallback(chartObj,interval,tagId,isMain);
-      });
+    });
   }
   function tick(){
     var nowWIB=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
@@ -393,11 +299,11 @@ html,body{
   }
   window.goChart=function(){
     hideAll();E('b5').className='btn on';E('tv-grid').style.display='grid';
-    if(!chartInit){
-      chartInit=true;
-      initFeed('tv_m1','1m','tag_m1',true);
-      initFeed('tv_m5','5m','tag_m5',false);
-      initFeed('tv_m15','15m','tag_m15',false);
+    if(!tvInit&&typeof TradingView!=='undefined'){
+      tvInit=true;
+      createCleanOandaChart('tv_m1','1');
+      createCleanOandaChart('tv_m5','5');
+      createCleanOandaChart('tv_m15','15');
     }
   };
   function addW(boxId,file,cfg){
@@ -452,7 +358,8 @@ html,body{
     setTimeout(function(){testMode=false;window.SignalEngine.reset();},3000);
   };
   tick();setInterval(tick,1000);
-  window.goChart();
+  var tvScript=D.createElement('script');tvScript.src=H+TV_CDN+'/tv.js';tvScript.async=true;
+  tvScript.onload=function(){window.goChart();};D.body.appendChild(tvScript);
 })();
 </script>
 </body>
