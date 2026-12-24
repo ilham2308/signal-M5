@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
-<title>XAU/USD Multi-TF Dark Terminal (M1 | M5 | M15)</title>
+<title>XAU/USDT Binance Real-Time Terminal (M1 | M5 | M15)</title>
 <style>
 :root{
   --bg-main:#090d16;--bg-bar:#0f172a;--bg-card:#131c2e;--border:#1e293b;
@@ -29,6 +29,7 @@ html,body{
 .dot.up{background:var(--green);box-shadow:0 0 7px rgba(34,197,94,.85)}
 .dot.dn{background:var(--red);box-shadow:0 0 7px rgba(239,68,68,.85)}
 .pair{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.3px}
+.live-px{background:#1e293b;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10.5px;font-weight:800;padding:1.5px 6px;border-radius:4px;border:1px solid #334155}
 .clk{background:#1e293b;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:4px}
 .subrow{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
 .ses{font-size:9.5px;font-weight:700;color:#34d399;white-space:nowrap}
@@ -79,7 +80,7 @@ html,body{
 .chart-box{
   display:flex;
   flex-direction:column;
-  background:#131722;
+  background:#0b0f19;
   border:1px solid #1e293b;
   border-radius:4px;
   overflow:hidden;
@@ -97,7 +98,7 @@ html,body{
 }
 .chart-title{font-size:10.5px;font-weight:800;color:#f1f5f9;letter-spacing:.3px}
 .chart-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:#1e3a8a;color:#93c5fd}
-.chart-canvas{flex:1;width:100%;min-height:0}
+.chart-canvas{flex:1;width:100%;min-height:0;position:relative}
 #pw,#nw,#iw{width:100%;height:100%;display:none;flex-direction:column;background:#090d16}
 .sub{padding:7px 10px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .sub.p{background:#064e3b;color:#6ee7b7;border-bottom:1px solid #047857}
@@ -122,7 +123,8 @@ html,body{
     <div class="info">
       <div class="row">
         <span id="dDot" class="dot"></span>
-        <span class="pair">XAU/USD</span>
+        <span class="pair">XAU/USDT</span>
+        <span id="livePx" class="live-px">--.--</span>
         <span id="c" class="clk">--:--:--</span>
       </div>
       <div class="subrow">
@@ -148,21 +150,21 @@ html,body{
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M1 (1 Menit)</span>
-        <span class="chart-tag">Scalping • EMA 20</span>
+        <span class="chart-tag">Binance Live • EMA 20</span>
       </div>
       <div id="tv_m1" class="chart-canvas"></div>
     </div>
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M5 (5 Menit)</span>
-        <span class="chart-tag">Utama • EMA 20</span>
+        <span class="chart-tag">Binance Live • EMA 20</span>
       </div>
       <div id="tv_m5" class="chart-canvas"></div>
     </div>
     <div class="chart-box">
       <div class="chart-hdr">
         <span class="chart-title">CHART M15 (15 Menit)</span>
-        <span class="chart-tag">Tren • EMA 20</span>
+        <span class="chart-tag">Binance Live • EMA 20</span>
       </div>
       <div id="tv_m15" class="chart-canvas"></div>
     </div>
@@ -182,13 +184,13 @@ html,body{
     <div id="nbox"></div>
   </div>
   <div id="iw">
-    <div class="sub i"><span>Arsitektur Terminal OANDA:XAUUSD</span><span>Dark Multi-TF</span></div>
+    <div class="sub i"><span>Arsitektur Terminal XAUUSDT Real-Time</span><span>Binance Futures API</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Multi-Chart 3 Timeframe (M1, M5, M15)</div>
+        <div class="itit">1. Data Real-Time Langsung (Anti-Macet)</div>
         <ul class="ilist">
-          <li>Layar utama menampilkan 3 timeframe sekaligus (<b>M1</b>, <b>M5</b>, dan <b>M15</b>) dengan tema <b>Dark Mode</b> tanpa volume tick agar chart lebih lega.</li>
-          <li>Semua chart menggunakan simbol <b>OANDA:XAUUSD</b> lengkap dengan garis indikator <b>EMA 20</b>.</li>
+          <li>Mengambil aliran harga langsung dari <b>Binance Futures (XAUUSDT)</b> via WebSocket untuk timeframe <b>M1</b>, <b>M5</b>, dan <b>M15</b> secara bersamaan.</li>
+          <li>Menggunakan mesin <b>Lightweight Charts</b> dengan tema hitam pekat, tanpa volume tick, dan dilengkapi garis <b>EMA 20</b>.</li>
         </ul>
       </div>
       <div class="icard">
@@ -201,11 +203,13 @@ html,body{
     </div>
   </div>
 </main>
+<script src="https://unpkg.com"></script>
 <script>
 (function(){
   'use strict';
-  var cF='',pL=false,tvInit=false,testMode=false,D=document,H='https://';
+  var cF='',pL=false,chartInit=false,testMode=false,D=document,H='https://';
   var TV_CDN=['s3','tradingview','com'].join('.');
+  var WIB_OFFSET=7*3600;
   function E(id){return D.getElementById(id);}
   function playAlertTone(type){
     try{
@@ -220,6 +224,82 @@ html,body{
       osc.connect(gain);gain.connect(ctx.destination);
       osc.start();osc.stop(ctx.currentTime+0.23);
     }catch(e){}
+  }
+  function calcEMA(candles,period){
+    var k=2/(period+1),emaArr=[],ema=candles[0].close;
+    for(var i=0;i<candles.length;i++){
+      if(i>0)ema=candles[i].close*k+ema*(1-k);
+      emaArr.push({time:candles[i].time,value:ema});
+    }
+    return emaArr;
+  }
+  function initBinanceFeed(containerId,interval,isMain){
+    var el=E(containerId);
+    var chart=LightweightCharts.createChart(el,{
+      autoSize:true,
+      layout:{background:{type:'solid',color:'#0b0f19'},textColor:'#94a3b8',fontSize:10},
+      grid:{vertLines:{color:'#161e2e'},horzLines:{color:'#161e2e'}},
+      crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+      rightPriceScale:{borderColor:'#1e293b'},
+      timeScale:{borderColor:'#1e293b',timeVisible:true,secondsVisible:false}
+    });
+    var candleSeries=chart.addCandlestickSeries({
+      upColor:'#22c55e',downColor:'#ef4444',borderVisible:false,
+      wickUpColor:'#22c55e',wickDownColor:'#ef4444'
+    });
+    var emaSeries=chart.addLineSeries({
+      color:'#38bdf8',lineWidth:2,priceLineVisible:false,lastValueVisible:false
+    });
+    var candles=[],emaData=[];
+    fetch('https://binance.com')
+      .then(function(r){return r.json();})
+      .then(function(rows){
+        candles=rows.map(function(d){
+          return{
+            time:Math.floor(d[0]/1000)+WIB_OFFSET,
+            open:parseFloat(d[1]),high:parseFloat(d[2]),
+            low:parseFloat(d[3]),close:parseFloat(d[4])
+          };
+        });
+        candleSeries.setData(candles);
+        emaData=calcEMA(candles,20);
+        emaSeries.setData(emaData);
+        if(isMain&&candles.length)E('livePx').innerText=candles[candles.length-1].close.toFixed(2);
+        var ws=new WebSocket('wss://https://binance.com);
+        ws.onmessage=function(ev){
+          var msg=JSON.parse(ev.data);
+          if(!msg.k)return;
+          var k=msg.k;
+          var bar={
+            time:Math.floor(k.t/1000)+WIB_OFFSET,
+            open:parseFloat(k.o),high:parseFloat(k.h),
+            low:parseFloat(k.l),close:parseFloat(k.c)
+          };
+          candleSeries.update(bar);
+          if(candles.length&&candles[candles.length-1].time===bar.time){
+            candles[candles.length-1]=bar;
+          }else{
+            candles.push(bar);
+          }
+          var mult=2/(20+1);
+          var prevEma=emaData.length>1?emaData[emaData.length-2].value:bar.close;
+          if(emaData.length&&emaData[emaData.length-1].time!==bar.time){
+            prevEma=emaData[emaData.length-1].value;
+          }
+          var newEma=bar.close*mult+prevEma*(1-mult);
+          var emaPoint={time:bar.time,value:newEma};
+          emaSeries.update(emaPoint);
+          if(emaData.length&&emaData[emaData.length-1].time===bar.time){
+            emaData[emaData.length-1]=emaPoint;
+          }else{
+            emaData.push(emaPoint);
+          }
+          if(isMain)E('livePx').innerText=bar.close.toFixed(2);
+        };
+      })
+      .catch(function(){
+        el.innerHTML='<div style="color:#f87171;font-size:11px;padding:12px;">Gagal terhubung ke Binance Futures. Pastikan jaringan tidak memblokir domain Binance.</div>';
+      });
   }
   function tick(){
     var nowWIB=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
@@ -238,38 +318,13 @@ html,body{
     ['b5','bp','bn','bi'].forEach(function(id){E(id).className='btn';});
     ['tv-grid','pw','nw','iw'].forEach(function(id){E(id).style.display='none';});
   }
-  function createTVWidget(containerId,intervalCode){
-    new TradingView.widget({
-      autosize:true,
-      symbol:'OANDA:XAUUSD',
-      interval:intervalCode,
-      timezone:'Asia/Jakarta',
-      theme:'dark',
-      style:'1',
-      locale:'id',
-      toolbar_bg:'#131722',
-      enable_publishing:false,
-      hide_top_toolbar:true,
-      hide_side_toolbar:true,
-      hide_volume:true,
-      allow_symbol_change:false,
-      save_image:false,
-      container_id:containerId,
-      studies:['MAExp@tv-basicstudies'],
-      studies_overrides:{
-        'moving average exponential.length':20,
-        'moving average exponential.plot.color':'#38bdf8',
-        'moving average exponential.plot.linewidth':2
-      }
-    });
-  }
   window.goChart=function(){
     hideAll();E('b5').className='btn on';E('tv-grid').style.display='grid';
-    if(!tvInit&&typeof TradingView!=='undefined'){
-      tvInit=true;
-      createTVWidget('tv_m1','1');
-      createTVWidget('tv_m5','5');
-      createTVWidget('tv_m15','15');
+    if(!chartInit&&typeof LightweightCharts!=='undefined'){
+      chartInit=true;
+      initBinanceFeed('tv_m1','1m',true);
+      initBinanceFeed('tv_m5','5m',false);
+      initBinanceFeed('tv_m15','15m',false);
     }
   };
   function addW(boxId,file,cfg){
@@ -324,8 +379,7 @@ html,body{
     setTimeout(function(){testMode=false;window.SignalEngine.reset();},3000);
   };
   tick();setInterval(tick,1000);
-  var tvScript=D.createElement('script');tvScript.src=H+TV_CDN+'/tv.js';tvScript.async=true;
-  tvScript.onload=function(){window.goChart();};D.body.appendChild(tvScript);
+  window.goChart();
 })();
 </script>
 </body>
