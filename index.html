@@ -1,366 +1,401 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
-<title>XAU/USD OANDA Multi-TF Terminal (M1 | M5 | M15)</title>
-<style>
-:root{
-  --bg-main:#090d16;--bg-bar:#0f172a;--bg-card:#131c2e;--border:#1e293b;
-  --text-dark:#f8fafc;--text-muted:#94a3b8;--gold:#fbbf24;--blue:#3b82f6;
-  --green:#22c55e;--red:#ef4444;--amber:#f59e0b;--bar-h:82px;
-}
-@media(min-width:640px){:root{--bar-h:52px}}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{
-  width:100%;height:100%;height:100dvh;background:var(--bg-main);color:var(--text-dark);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  overflow:hidden;display:flex;flex-direction:column;
-}
-.bar{
-  min-height:var(--bar-h);background:var(--bg-bar);border-bottom:1px solid var(--border);
-  display:flex;flex-direction:column;justify-content:center;padding:6px 10px;gap:6px;flex-shrink:0;z-index:20;
-}
-.bar-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
-.info{display:flex;flex-direction:column;justify-content:center;min-width:0}
-.row{display:flex;align-items:center;gap:5px;user-select:none}
-.dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 6px rgba(16,185,129,.65);flex-shrink:0;transition:all .3s ease}
-.dot.up{background:var(--green);box-shadow:0 0 7px rgba(34,197,94,.85)}
-.dot.dn{background:var(--red);box-shadow:0 0 7px rgba(239,68,68,.85)}
-.pair{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.3px}
-.clk{background:#1e293b;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:4px}
-.subrow{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
-.ses{font-size:9.5px;font-weight:700;color:#34d399;white-space:nowrap}
-.ses.off{color:var(--text-muted)}
-.ses.hot{color:#f87171}
-.badge{font-size:8.5px;font-weight:800;padding:1.5px 5px;border-radius:4px;background:#1e293b;color:#e2e8f0;white-space:nowrap;transition:all .2s ease;display:none}
-.badge.bull{display:inline-block;background:#064e3b;color:#6ee7b7;border:1px solid #059669}
-.badge.bear{display:inline-block;background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
-.badge.warn{display:inline-block;background:#78350f;color:#fde68a;border:1px solid #d97706}
-.sigs{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.sig{padding:5px 7px;border-radius:5px;font-size:9.5px;font-weight:800;letter-spacing:.3px;transition:all .2s ease;user-select:none;text-align:center}
-.sig.sw-off{background:#451a03;color:#fbbf24;border:1px solid #92400e;opacity:.85;cursor:pointer}
-.sig.b-off{background:#052e16;color:#4ade80;border:1px solid #166534;opacity:.65}
-.sig.s-off{background:#450a0a;color:#f87171;border:1px solid #991b1b;opacity:.65}
-.sig.sw-on{background:var(--amber);color:#000;border:1px solid #fef08a;opacity:1;animation:pulse .85s infinite}
-.sig.b-on{background:var(--green);color:#000;border:1px solid #bbf7d0;opacity:1;animation:pulse .65s infinite}
-.sig.s-on{background:var(--red);color:#fff;border:1px solid #fecaca;opacity:1;animation:pulse .65s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1.03)}50%{opacity:.35;transform:scale(.96)}}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%}
-.btn{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:6px 8px;border-radius:6px;font-size:10.5px;font-weight:700;cursor:pointer;transition:all .15s ease;text-align:center}
-.btn:hover{background:#334155;color:#fff}
-.btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.btn.pwr{background:#059669;color:#fff;border-color:#059669}
-.btn.nws{background:var(--red);color:#fff;border-color:var(--red)}
-.btn.inf{background:#d97706;color:#fff;border-color:#d97706}
-@media(min-width:640px){
-  .bar{flex-direction:row;align-items:center;justify-content:space-between;padding:0 12px;gap:10px}
-  .bar-top{width:auto;flex:1}
-  .nav{display:flex;width:auto;gap:5px;flex-shrink:0}
-  .btn{padding:5px 10px;font-size:10px}
-}
-.main{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
-#tv-grid{
-  width:100%;height:100%;
-  display:grid;
-  grid-template-columns:1fr;
-  grid-auto-rows:minmax(245px, 1fr);
-  gap:5px;
-  padding:5px;
-  background:#020617;
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
-}
-@media(min-width:768px){
-  #tv-grid{
-    grid-template-columns:repeat(3,1fr);
-    grid-template-rows:1fr;
-    overflow-y:hidden;
-  }
-}
-.chart-box{
-  display:flex;
-  flex-direction:column;
-  background:#131722;
-  border:1px solid #1e293b;
-  border-radius:5px;
-  overflow:hidden;
-  min-height:245px;
-  min-width:0;
-}
-@media(min-width:768px){.chart-box{min-height:0}}
-.chart-hdr{
-  background:#0f172a;
-  border-bottom:1px solid #1e293b;
-  padding:4px 8px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-shrink:0;
-}
-.chart-title{font-size:10.5px;font-weight:800;color:#f1f5f9;letter-spacing:.3px}
-.chart-tag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;background:#1e3a8a;color:#93c5fd}
-.chart-canvas{flex:1;width:100%;min-height:0}
-#pw,#nw,#iw{width:100%;height:100%;display:none;flex-direction:column;background:#090d16}
-.sub{padding:7px 10px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-.sub.p{background:#064e3b;color:#6ee7b7;border-bottom:1px solid #047857}
-.sub.n{background:#7f1d1d;color:#fca5a5;border-bottom:1px solid #b91c1c}
-.sub.i{background:#78350f;color:#fde68a;border-bottom:1px solid #b45309}
-.fbtn{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #334155;background:#1e293b;color:#cbd5e1;cursor:pointer}
-.fbtn.r{background:var(--red);color:#fff;border-color:var(--red)}
-.fbtn.a{background:#475569;color:#fff;border-color:#64748b}
-#pbox,#nbox{flex:1;width:100%;background:#131722}
-.igrid{padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;background:#090d16;flex:1}
-.icard{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px}
-.itit{font-size:12px;font-weight:800;color:#f8fafc;margin-bottom:6px}
-.ilist{padding-left:16px;font-size:11px;color:#cbd5e1;line-height:1.55}
-.ilist li{margin-bottom:4px}
-.tag-g{background:#064e3b;color:#6ee7b7;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
-.tag-r{background:#7f1d1d;color:#fca5a5;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>XAU/USD OANDA Multi-TF Terminal (M1 | M5 | M15)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #000000;
+      color: #e0e0e0;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: #0a0a0a;
+      border-bottom: 1px solid #222;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .title-area h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffd700;
+      letter-spacing: 0.5px;
+    }
+
+    .clock-status {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .signal-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #333;
+      background-color: #181818;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+    }
+
+    .btn-sw {
+      background-color: #222;
+      color: #bbb;
+      border-color: #444;
+    }
+    @keyframes kedipBuy {
+      0%, 100% {
+        background-color: #00c853;
+        box-shadow: 0 0 18px #00c853;
+        color: #ffffff;
+        border-color: #69f0ae;
+        transform: scale(1.04);
+      }
+      50% {
+        background-color: #003d19;
+        box-shadow: none;
+        color: #a5d6a7;
+        border-color: #00c853;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes kedipSell {
+      0%, 100% {
+        background-color: #ff1744;
+        box-shadow: 0 0 18px #ff1744;
+        color: #ffffff;
+        border-color: #ff8a80;
+        transform: scale(1.04);
+      }
+      50% {
+        background-color: #4a000e;
+        box-shadow: none;
+        color: #ef9a9a;
+        border-color: #ff1744;
+        transform: scale(1);
+      }
+    }
+
+    .btn-buy-aktif {
+      animation: kedipBuy 0.8s infinite;
+    }
+
+    .btn-sell-aktif {
+      animation: kedipSell 0.8s infinite;
+    }
+
+    .status-bar {
+      background-color: #111;
+      border-bottom: 1px solid #1f1f1f;
+      padding: 6px 14px;
+      font-size: 11px;
+      color: #aaa;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chart-section {
+      margin: 10px 8px;
+      border: 1px solid #1f1f1f;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    .chart-label {
+      background-color: #121212;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ccc;
+      border-bottom: 1px solid #1f1f1f;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .badge-m5 {
+      background-color: #ffd700;
+      color: #000;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .tv-container {
+      height: 310px;
+      width: 100%;
+    }
+  </style>
 </head>
 <body>
-<header class="bar">
-  <div class="bar-top">
-    <div class="info">
-      <div class="row">
-        <span id="dDot" class="dot"></span>
-        <span class="pair">XAU/USD</span>
-        <span id="c" class="clk">--:--:--</span>
-      </div>
-      <div class="subrow">
-        <span id="s" class="ses">Memuat...</span>
-        <span id="statusBadge" class="badge"></span>
-      </div>
+
+  <div class="header">
+    <div class="title-area">
+      <h1>XAU/USD OANDA</h1>
+      <div class="clock-status" id="live-clock">Memuat waktu...</div>
     </div>
-    <div class="sigs">
-      <span id="sigSW" class="sig sw-off" title="Tes Sinyal">SW</span>
-      <span id="sigB" class="sig b-off">BUY</span>
-      <span id="sigS" class="sig s-off">SELL</span>
+
+    <div class="signal-controls">
+      <button id="btn-sw" class="btn btn-sw" onclick="tesNotifikasi()">SW</button>
+      <button id="btn-buy" class="btn">BUY</button>
+      <button id="btn-sell" class="btn">SELL</button>
     </div>
   </div>
-  <nav class="nav">
-    <button id="b5" class="btn on" type="button" onclick="goChart()">Charts</button>
-    <button id="bp" class="btn" type="button" onclick="goPower()">Power</button>
-    <button id="bn" class="btn" type="button" onclick="goNews()">News</button>
-    <button id="bi" class="btn" type="button" onclick="goInfo()">Info</button>
-  </nav>
-</header>
-<main class="main">
-  <div id="tv-grid">
-    <div class="chart-box">
-      <div class="chart-hdr">
-        <span class="chart-title">CHART M1 (1 Menit)</span>
-        <span class="chart-tag">OANDA • EMA 20</span>
-      </div>
-      <div id="tv_m1" class="chart-canvas"></div>
-    </div>
-    <div class="chart-box">
-      <div class="chart-hdr">
-        <span class="chart-title">CHART M5 (5 Menit)</span>
-        <span class="chart-tag">OANDA • EMA 20</span>
-      </div>
-      <div id="tv_m5" class="chart-canvas"></div>
-    </div>
-    <div class="chart-box">
-      <div class="chart-hdr">
-        <span class="chart-title">CHART M15 (15 Menit)</span>
-        <span class="chart-tag">OANDA • EMA 20</span>
-      </div>
-      <div id="tv_m15" class="chart-canvas"></div>
-    </div>
+
+  <div class="status-bar">
+    <span id="status-m5">Scanner M5: Menghubungkan feed emas...</span>
+    <span id="ema-info">EMA 20 M5: -</span>
   </div>
-  <div id="pw">
-    <div class="sub p"><span>Kekuatan Buyer vs Seller (M5)</span><span>Live Technical</span></div>
-    <div id="pbox"></div>
-  </div>
-  <div id="nw">
-    <div class="sub n">
-      <span id="tgl">Kalender Ekonomi</span>
-      <div>
-        <button id="fh" class="fbtn r" type="button" onclick="loadN('1')">Kuat</button>
-        <button id="fa" class="fbtn" type="button" onclick="loadN('-1,0,1')">Semua</button>
-      </div>
+
+  <div class="chart-section">
+    <div class="chart-label">
+      <span>CHART M1 (1 Menit) OANDA • EMA 20</span>
     </div>
-    <div id="nbox"></div>
+    <div id="tv_chart_m1" class="tv-container"></div>
   </div>
-  <div id="iw">
-    <div class="sub i"><span>Terminal OANDA:XAUUSD</span><span>Clean Multi-TF</span></div>
-    <div class="igrid">
-      <div class="icard">
-        <div class="itit">1. Multi-Chart TradingView OANDA:XAUUSD</div>
-        <ul class="ilist">
-          <li>Menampilkan 3 timeframe (<b>M1</b>, <b>M5</b>, dan <b>M15</b>) dengan tema hitam pekat, hanya <b>Candlestick + EMA 20</b> tanpa volume dan tanpa legend pengganggu.</li>
-          <li>Tinggi setiap chart diatur proporsional untuk layar HP dan bisa dicubit (pinch-to-zoom) langsung di dalam masing-masing chart.</li>
-        </ul>
-      </div>
-      <div class="icard">
-        <div class="itit">2. Slot Sinyal &amp; Notifikasi</div>
-        <ul class="ilist">
-          <li><span class="tag-g">BUY</span> dan <span class="tag-r">SELL</span> dalam mode standby.</li>
-          <li>Klik tombol <b>SW</b> di atas untuk tes animasi kedip dan notifikasi suara.</li>
-        </ul>
-      </div>
+
+  <div class="chart-section" style="border-color: #332b00;">
+    <div class="chart-label">
+      <span>CHART M5 (5 Menit) OANDA • EMA 20</span>
+      <span class="badge-m5">AUTO SIGNAL M5</span>
     </div>
+    <div id="tv_chart_m5" class="tv-container"></div>
   </div>
-</main>
-<script>
-(function(){
-  'use strict';
-  var cF='',pL=false,tvInit=false,testMode=false,D=document,H='https://';
-  var TV_CDN=['s3','tradingview','com'].join('.');
-  function E(id){return D.getElementById(id);}
-  function playAlertTone(type){
-    try{
-      var AudioCtx=window.AudioContext||window.webkitAudioContext;
-      if(!AudioCtx)return;
-      var ctx=new AudioCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();
-      osc.type='sine';
-      osc.frequency.setValueAtTime(type==='sell'?520:780,ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(type==='sell'?380:1040,ctx.currentTime+0.18);
-      gain.gain.setValueAtTime(0.15,ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.22);
-      osc.connect(gain);gain.connect(ctx.destination);
-      osc.start();osc.stop(ctx.currentTime+0.23);
-    }catch(e){}
-  }
-  function createCleanOandaChart(containerId,intervalCode){
-    new TradingView.widget({
-      autosize:true,
-      symbol:'OANDA:XAUUSD',
-      interval:intervalCode,
-      timezone:'Asia/Jakarta',
-      theme:'dark',
-      style:'1',
-      locale:'id',
-      toolbar_bg:'#131722',
-      enable_publishing:false,
-      hide_top_toolbar:true,
-      hide_side_toolbar:true,
-      hide_legend:true,
-      hide_volume:true,
-      allow_symbol_change:false,
-      save_image:false,
-      container_id:containerId,
-      disabled_features:[
-        'header_widget',
-        'left_toolbar',
-        'control_bar',
-        'timeframes_toolbar',
-        'legend_widget',
-        'legend_context_menu',
-        'display_market_status',
-        'volume_force_overlay',
-        'create_volume_indicator_by_default',
-        'symbol_info',
-        'border_around_the_chart'
-      ],
-      overrides:{
-        'paneProperties.background':'#131722',
-        'paneProperties.backgroundType':'solid',
-        'paneProperties.vertGridProperties.color':'#1c2230',
-        'paneProperties.horzGridProperties.color':'#1c2230',
-        'paneProperties.topMargin':12,
-        'paneProperties.bottomMargin':10,
-        'scalesProperties.fontSize':10,
-        'scalesProperties.textColor':'#94a3b8',
-        'mainSeriesProperties.candleStyle.upColor':'#22c55e',
-        'mainSeriesProperties.candleStyle.downColor':'#ef4444',
-        'mainSeriesProperties.candleStyle.borderUpColor':'#22c55e',
-        'mainSeriesProperties.candleStyle.borderDownColor':'#ef4444',
-        'mainSeriesProperties.candleStyle.wickUpColor':'#22c55e',
-        'mainSeriesProperties.candleStyle.wickDownColor':'#ef4444'
-      },
-      studies:['MAExp@tv-basicstudies'],
-      studies_overrides:{
-        'moving average exponential.length':20,
-        'moving average exponential.plot.color':'#38bdf8',
-        'moving average exponential.plot.linewidth':2
+
+  <div class="chart-section">
+    <div class="chart-label">
+      <span>CHART M15 (15 Menit) OANDA • EMA 20</span>
+    </div>
+    <div id="tv_chart_m15" class="tv-container"></div>
+  </div>
+
+  <script type="text/javascript" src="https://tradingview.com"></script>
+  <script type="text/javascript">
+    function buatChartTV(containerId, interval) {
+      new TradingView.widget({
+        "autosize": true,
+        "symbol": "OANDA:XAUUSD",
+        "interval": interval,
+        "timezone": "Asia/Jakarta",
+        "theme": "dark",
+        "style": "1",
+        "locale": "id",
+        "toolbar_bg": "#000000",
+        "enable_publishing": false,
+        "hide_top_toolbar": true,
+        "hide_legend": true,
+        "save_image": false,
+        "container_id": containerId,
+        "studies": [
+          {
+            "id": "MAExp@tv-basicstudies",
+            "inputs": { "length": 20 }
+          }
+        ],
+        "disabled_features": ["header_widget", "volume_force_overlay"],
+        "overrides": {
+          "paneProperties.background": "#000000",
+          "paneProperties.vertGridProperties.color": "#111111",
+          "paneProperties.horzGridProperties.color": "#111111"
+        }
+      });
+    }
+
+    buatChartTV("tv_chart_m1", "1");
+    buatChartTV("tv_chart_m5", "5");
+    buatChartTV("tv_chart_m15", "15");
+  </script>
+  <script>
+    function updateJam() {
+      const now = new Date();
+      const jamStr = now.toLocaleTimeString('id-ID', { hour12: false });
+      document.getElementById('live-clock').innerText = `WIB ${jamStr} • M1 | M5 | M15`;
+    }
+    setInterval(updateJam, 1000);
+    updateJam();
+
+    function bunyikanBeep(frekuensi = 880, durasi = 300) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frekuensi, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        setTimeout(() => oscillator.stop(), durasi);
+      } catch (e) {
+        console.log("Klik tombol SW sekali agar izin suara aktif.");
       }
-    });
-  }
-  function tick(){
-    var nowWIB=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
-    var h=nowWIB.getHours(),m=nowWIB.getMinutes(),s=nowWIB.getSeconds(),w=nowWIB.getDay();
-    E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
-    var sesEl=E('s');
-    sesEl.className='ses';
-    if((w===6&&h>=4)||w===0||(w===1&&h<5)){sesEl.innerText='Pasar Tutup';sesEl.classList.add('off');}
-    else if(h>=19&&h<23){sesEl.innerText='London + NY';sesEl.classList.add('hot');}
-    else if(h>=14&&h<19){sesEl.innerText='Sesi London';}
-    else if(h>=23||h<4){sesEl.innerText='Sesi NY';}
-    else if(h>=6&&h<14){sesEl.innerText='Sesi Asia';}
-    else{sesEl.innerText='Transisi';sesEl.classList.add('off');}
-  }
-  function hideAll(){
-    ['b5','bp','bn','bi'].forEach(function(id){E(id).className='btn';});
-    ['tv-grid','pw','nw','iw'].forEach(function(id){E(id).style.display='none';});
-  }
-  window.goChart=function(){
-    hideAll();E('b5').className='btn on';E('tv-grid').style.display='grid';
-    if(!tvInit&&typeof TradingView!=='undefined'){
-      tvInit=true;
-      createCleanOandaChart('tv_m1','1');
-      createCleanOandaChart('tv_m5','5');
-      createCleanOandaChart('tv_m15','15');
     }
-  };
-  function addW(boxId,file,cfg){
-    var el=E(boxId);el.innerHTML='';
-    var c=D.createElement('div');c.className='tradingview-widget-container';c.style.cssText='width:100%;height:100%';
-    var w=D.createElement('div');w.className='tradingview-widget-container__widget';c.appendChild(w);
-    var sc=D.createElement('script');sc.type='text/javascript';sc.async=true;
-    sc.src=H+TV_CDN+'/external-embedding/'+file;sc.innerHTML=JSON.stringify(cfg);
-    c.appendChild(sc);el.appendChild(c);
-  }
-  window.goPower=function(){
-    hideAll();E('bp').className='btn pwr';E('pw').style.display='flex';
-    if(!pL){pL=true;addW('pbox','embed-widget-technical-analysis.js',{interval:'5m',width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:false,displayMode:'single',locale:'id',colorTheme:'dark'});}
-  };
-  window.loadN=function(imp){
-    E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';
-    if(cF===imp)return;cF=imp;
-    addW('nbox','embed-widget-events.js',{colorTheme:'dark',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
-  };
-  window.goNews=function(){
-    hideAll();E('bn').className='btn nws';E('nw').style.display='flex';
-    E('tgl').innerText=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
-    if(!cF)window.loadN('1');
-  };
-  window.goInfo=function(){hideAll();E('bi').className='btn inf';E('iw').style.display='flex';};
-  window.SignalEngine={
-    hasActiveSignal:false,
-    setBuy:function(label){
-      this.hasActiveSignal=true;E('dDot').className='dot up';
-      E('statusBadge').className='badge bull';E('statusBadge').innerText=label||'BUY SIGNAL';
-      E('sigSW').className='sig sw-on';E('sigB').className='sig b-on';E('sigB').innerText='BUY';
-      E('sigS').className='sig s-off';E('sigS').innerText='SELL';playAlertTone('buy');
-    },
-    setSell:function(label){
-      this.hasActiveSignal=true;E('dDot').className='dot dn';
-      E('statusBadge').className='badge bear';E('statusBadge').innerText=label||'SELL SIGNAL';
-      E('sigSW').className='sig sw-on';E('sigS').className='sig s-on';E('sigS').innerText='SELL';
-      E('sigB').className='sig b-off';E('sigB').innerText='BUY';playAlertTone('sell');
-    },
-    reset:function(){
-      this.hasActiveSignal=false;E('dDot').className='dot';
-      E('statusBadge').className='badge';E('statusBadge').innerText='';
-      E('sigSW').className='sig sw-off';E('sigB').className='sig b-off';E('sigB').innerText='BUY';
-      E('sigS').className='sig s-off';E('sigS').innerText='SELL';
+
+    function tesNotifikasi() {
+      const btnBuy = document.getElementById('btn-buy');
+      const btnSell = document.getElementById('btn-sell');
+      btnBuy.classList.add('btn-buy-aktif');
+      btnSell.classList.add('btn-sell-aktif');
+      bunyikanBeep(950, 250);
+
+      setTimeout(() => {
+        btnBuy.classList.remove('btn-buy-aktif');
+        btnSell.classList.remove('btn-sell-aktif');
+      }, 3000);
     }
-  };
-  E('sigSW').onclick=function(){
-    if(testMode)return;testMode=true;playAlertTone('buy');
-    E('sigSW').className='sig sw-on';E('sigB').className='sig b-on';E('sigB').innerText='BUY';
-    E('sigS').className='sig s-on';E('sigS').innerText='SELL';
-    E('statusBadge').className='badge warn';E('statusBadge').innerText='TEST MODE';
-    setTimeout(function(){testMode=false;window.SignalEngine.reset();},3000);
-  };
-  tick();setInterval(tick,1000);
-  var tvScript=D.createElement('script');tvScript.src=H+TV_CDN+'/tv.js';tvScript.async=true;
-  tvScript.onload=function(){window.goChart();};D.body.appendChild(tvScript);
-})();
-</script>
+
+    function hitungEMA(dataClose, periode = 20) {
+      const k = 2 / (periode + 1);
+      let emaArray = [dataClose[0]];
+      for (let i = 1; i < dataClose.length; i++) {
+        const emaBaru = (dataClose[i] * k) + (emaArray[i - 1] * (1 - k));
+        emaArray.push(emaBaru);
+      }
+      return emaArray;
+    }
+    let siklusTerakhirDiproses = null;
+    let timerKedip = null;
+
+    function nyalakanTombol1Menit(jenis, pesanStatus) {
+      const btnBuy = document.getElementById('btn-buy');
+      const btnSell = document.getElementById('btn-sell');
+      const statusText = document.getElementById('status-m5');
+
+      // Hentikan timer lama jika masih ada
+      if (timerKedip) clearTimeout(timerKedip);
+      btnBuy.classList.remove('btn-buy-aktif');
+      btnSell.classList.remove('btn-sell-aktif');
+
+      // Nyalakan kedip & bunyikan beep HANYA SEKALI (400 milidetik)
+      if (jenis === 'BUY') {
+        btnBuy.classList.add('btn-buy-aktif');
+        bunyikanBeep(1100, 400);
+      } else if (jenis === 'SELL') {
+        btnSell.classList.add('btn-sell-aktif');
+        bunyikanBeep(600, 400);
+      }
+
+      statusText.innerText = pesanStatus;
+
+      // Matikan kedip otomatis setelah 1 menit (60.000 milidetik) tanpa bunyi lagi
+      timerKedip = setTimeout(() => {
+        btnBuy.classList.remove('btn-buy-aktif');
+        btnSell.classList.remove('btn-sell-aktif');
+        timerKedip = null;
+        statusText.innerText = "Scanner M5: Sinyal selesai (1 menit). Mode standby...";
+      }, 60000);
+    }
+
+    function evaluasiPolaM5(candles, emaArray) {
+      const statusText = document.getElementById('status-m5');
+      const emaText = document.getElementById('ema-info');
+
+      const len = candles.length;
+      const c1 = candles[len - 3]; // Candle menit 00
+      const c2 = candles[len - 2]; // Candle menit 05
+      const c3 = candles[len - 1]; // Candle menit 10 (selesai di 15)
+
+      const emaSekarang = emaArray[len - 1];
+      const emaSebelumnya = emaArray[len - 2];
+
+      emaText.innerText = `EMA 20 M5: ${emaSekarang.toFixed(2)}`;
+
+      // Validasi waktu: Pastikan c1 dimulai tepat pada menit 00, 15, 30, atau 45
+      const waktuC1 = new Date(c1.openTime);
+      const menitC1 = waktuC1.getMinutes();
+
+      if (menitC1 % 15 !== 0) {
+        if (!timerKedip) {
+          statusText.innerText = `Scanner M5: Menunggu siklus 00-15m (Saat ini :${String(menitC1).padStart(2, '0')})`;
+        }
+        return;
+      }
+
+      // Kunci siklus: Pastikan sinyal di siklus 15 menit ini hanya diproses & berbunyi 1 kali
+      if (siklusTerakhirDiproses === c1.openTime) return;
+      siklusTerakhirDiproses = c1.openTime;
+
+      const ekorTertinggiC1C2 = Math.max(c1.high, c2.high);
+      const ekorTerbawahC1C2 = Math.min(c1.low, c2.low);
+
+      const isC3Hijau = c3.close > c3.open;
+      const isC3Merah = c3.close < c3.open;
+      const isBreakAtas = c3.close > ekorTertinggiC1C2;
+      const isBreakBawah = c3.close < ekorTerbawahC1C2;
+
+      const isDiAtasEma = c3.close > emaSekarang;
+      const isEmaNaik = emaSekarang > emaSebelumnya;
+      const isDiBawahEma = c3.close < emaSekarang;
+      const isEmaTurun = emaSekarang < emaSebelumnya;
+
+      const jamMulai = waktuC1.toTimeString().slice(0, 5);
+
+      if (isC3Hijau && isBreakAtas && isDiAtasEma && isEmaNaik) {
+        nyalakanTombol1Menit('BUY', `SINYAL BUY M5! Siklus ${jamMulai} break ekor & EMA 20`);
+      } else if (isC3Merah && isBreakBawah && isDiBawahEma && isEmaTurun) {
+        nyalakanTombol1Menit('SELL', `SINYAL SELL M5! Siklus ${jamMulai} break ekor & EMA 20`);
+      } else {
+        statusText.innerText = `Scanner M5: Siklus ${jamMulai} selesai, belum break EMA/ekor.`;
+      }
+    }
+
+    // Ambil data M5 PAXGUSDT (Emas Spot 1:1 XAU/USD) - 100% Gratis Tanpa Daftar/API Key
+    async function ambilDataM5Gratis() {
+      const statusText = document.getElementById('status-m5');
+      try {
+        const url = "https://binance.com";
+        const response = await fetch(url);
+        const rawData = await response.json();
+
+        const semuaCandle = rawData.map(item => ({
+          openTime: item[0],
+          open: parseFloat(item[1]),
+          high: parseFloat(item[2]),
+          low: parseFloat(item[3]),
+          close: parseFloat(item[4])
+        }));
+
+        // Buang candle terakhir yang masih berjalan (belum close)
+        const candleClosed = semuaCandle.slice(0, semuaCandle.length - 1);
+        const daftarClose = candleClosed.map(c => c.close);
+        const ema20List = hitungEMA(daftarClose, 20);
+
+        evaluasiPolaM5(candleClosed, ema20List);
+      } catch (err) {
+        statusText.innerText = "Scanner M5: Gagal memuat data emas, mencoba ulang...";
+      }
+    }
+
+    ambilDataM5Gratis();
+    setInterval(ambilDataM5Gratis, 15000);
+  </script>
 </body>
 </html>
