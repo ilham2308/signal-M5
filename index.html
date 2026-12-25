@@ -5,154 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>XAU/USD OANDA Multi-TF Terminal (M1 | M5 | M15)</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: #000000;
-      color: #e0e0e0;
-      padding-bottom: 40px;
-    }
-
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background-color: #0a0a0a;
-      border-bottom: 1px solid #222;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .title-area h1 {
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffd700;
-      letter-spacing: 0.5px;
-    }
-
-    .clock-status {
-      font-size: 11px;
-      color: #888;
-      margin-top: 2px;
-    }
-
-    .signal-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn {
-      padding: 7px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid #333;
-      background-color: #181818;
-      color: #666;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-transform: uppercase;
-    }
-
-    .btn-sw {
-      background-color: #222;
-      color: #bbb;
-      border-color: #444;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #000000; color: #e0e0e0; padding-bottom: 40px; }
+    .header { position: sticky; top: 0; z-index: 1000; background-color: #0a0a0a; border-bottom: 1px solid #222; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .title-area h1 { font-size: 15px; font-weight: 700; color: #ffd700; letter-spacing: 0.5px; }
+    .clock-status { font-size: 11px; color: #888; margin-top: 2px; }
+    .signal-controls { display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; border: 1px solid #333; background-color: #181818; color: #666; cursor: pointer; text-transform: uppercase; }
+    .btn-sw { background-color: #222; color: #bbb; border-color: #444; }
     @keyframes kedipBuy {
-      0%, 100% {
-        background-color: #00c853;
-        box-shadow: 0 0 18px #00c853;
-        color: #ffffff;
-        border-color: #69f0ae;
-        transform: scale(1.04);
-      }
-      50% {
-        background-color: #003d19;
-        box-shadow: none;
-        color: #a5d6a7;
-        border-color: #00c853;
-        transform: scale(1);
-      }
+      0%, 100% { background-color: #00c853; box-shadow: 0 0 18px #00c853; color: #ffffff; border-color: #69f0ae; transform: scale(1.04); }
+      50% { background-color: #003d19; box-shadow: none; color: #a5d6a7; border-color: #00c853; transform: scale(1); }
     }
-
     @keyframes kedipSell {
-      0%, 100% {
-        background-color: #ff1744;
-        box-shadow: 0 0 18px #ff1744;
-        color: #ffffff;
-        border-color: #ff8a80;
-        transform: scale(1.04);
-      }
-      50% {
-        background-color: #4a000e;
-        box-shadow: none;
-        color: #ef9a9a;
-        border-color: #ff1744;
-        transform: scale(1);
-      }
+      0%, 100% { background-color: #ff1744; box-shadow: 0 0 18px #ff1744; color: #ffffff; border-color: #ff8a80; transform: scale(1.04); }
+      50% { background-color: #4a000e; box-shadow: none; color: #ef9a9a; border-color: #ff1744; transform: scale(1); }
     }
-
-    .btn-buy-aktif {
-      animation: kedipBuy 0.8s infinite;
-    }
-
-    .btn-sell-aktif {
-      animation: kedipSell 0.8s infinite;
-    }
-
-    .status-bar {
-      background-color: #111;
-      border-bottom: 1px solid #1f1f1f;
-      padding: 6px 14px;
-      font-size: 11px;
-      color: #aaa;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .chart-section {
-      margin: 10px 8px;
-      border: 1px solid #1f1f1f;
-      border-radius: 8px;
-      overflow: hidden;
-      background-color: #000;
-    }
-
-    .chart-label {
-      background-color: #121212;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #ccc;
-      border-bottom: 1px solid #1f1f1f;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .badge-m5 {
-      background-color: #ffd700;
-      color: #000;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-    }
-
-    .tv-container {
-      height: 310px;
-      width: 100%;
-    }
+    .btn-buy-aktif { animation: kedipBuy 0.8s infinite; }
+    .btn-sell-aktif { animation: kedipSell 0.8s infinite; }
+    .status-bar { background-color: #111; border-bottom: 1px solid #1f1f1f; padding: 6px 14px; font-size: 11px; color: #aaa; display: flex; justify-content: space-between; }
+    .chart-section { margin: 10px 8px; border: 1px solid #1f1f1f; border-radius: 8px; overflow: hidden; background-color: #000; }
+    .chart-label { background-color: #121212; padding: 6px 12px; font-size: 12px; font-weight: 600; color: #ccc; border-bottom: 1px solid #1f1f1f; display: flex; justify-content: space-between; }
+    .badge-m5 { background-color: #ffd700; color: #000; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .tv-container { height: 310px; width: 100%; }
   </style>
 </head>
 <body>
@@ -162,7 +37,6 @@
       <h1>XAU/USD OANDA</h1>
       <div class="clock-status" id="live-clock">Memuat waktu...</div>
     </div>
-
     <div class="signal-controls">
       <button id="btn-sw" class="btn btn-sw" onclick="tesNotifikasi()">SW</button>
       <button id="btn-buy" class="btn">BUY</button>
@@ -176,9 +50,7 @@
   </div>
 
   <div class="chart-section">
-    <div class="chart-label">
-      <span>CHART M1 (1 Menit) OANDA • EMA 20</span>
-    </div>
+    <div class="chart-label"><span>CHART M1 (1 Menit) OANDA • EMA 20</span></div>
     <div id="tv_chart_m1" class="tv-container"></div>
   </div>
 
@@ -191,72 +63,68 @@
   </div>
 
   <div class="chart-section">
-    <div class="chart-label">
-      <span>CHART M15 (15 Menit) OANDA • EMA 20</span>
-    </div>
+    <div class="chart-label"><span>CHART M15 (15 Menit) OANDA • EMA 20</span></div>
     <div id="tv_chart_m15" class="tv-container"></div>
   </div>
 
-  <script type="text/javascript" src="https://tradingview.com"></script>
-  <script type="text/javascript">
-    function buatChartTV(containerId, interval) {
-      new TradingView.widget({
-        "autosize": true,
-        "symbol": "OANDA:XAUUSD",
-        "interval": interval,
-        "timezone": "Asia/Jakarta",
-        "theme": "dark",
-        "style": "1",
-        "locale": "id",
-        "toolbar_bg": "#000000",
-        "enable_publishing": false,
-        "hide_top_toolbar": true,
-        "hide_legend": true,
-        "save_image": false,
-        "container_id": containerId,
-        "studies": [
-          {
-            "id": "MAExp@tv-basicstudies",
-            "inputs": { "length": 20 }
-          }
-        ],
-        "disabled_features": ["header_widget", "volume_force_overlay"],
-        "overrides": {
-          "paneProperties.background": "#000000",
-          "paneProperties.vertGridProperties.color": "#111111",
-          "paneProperties.horzGridProperties.color": "#111111"
-        }
-      });
+  <script>
+    function muatSemuaChart() {
+      const skripTV = document.createElement("script");
+      skripTV.src = ["https://s3.", "tradingview", ".com/tv.js"].join("");
+      skripTV.onload = function () {
+        const buatChart = (id, tf) => {
+          new TradingView.widget({
+            "autosize": true,
+            "symbol": "OANDA:XAUUSD",
+            "interval": tf,
+            "timezone": "Asia/Jakarta",
+            "theme": "dark",
+            "style": "1",
+            "locale": "id",
+            "toolbar_bg": "#000000",
+            "enable_publishing": false,
+            "hide_top_toolbar": true,
+            "hide_legend": true,
+            "save_image": false,
+            "container_id": id,
+            "studies": [{ "id": "MAExp@tv-basicstudies", "inputs": { "length": 20 } }],
+            "disabled_features": ["header_widget", "volume_force_overlay"],
+            "overrides": {
+              "paneProperties.background": "#000000",
+              "paneProperties.vertGridProperties.color": "#111111",
+              "paneProperties.horzGridProperties.color": "#111111"
+            }
+          });
+        };
+        buatChart("tv_chart_m1", "1");
+        buatChart("tv_chart_m5", "5");
+        buatChart("tv_chart_m15", "15");
+      };
+      document.body.appendChild(skripTV);
     }
-
-    buatChartTV("tv_chart_m1", "1");
-    buatChartTV("tv_chart_m5", "5");
-    buatChartTV("tv_chart_m15", "15");
+    muatSemuaChart();
   </script>
   <script>
     function updateJam() {
       const now = new Date();
-      const jamStr = now.toLocaleTimeString('id-ID', { hour12: false });
-      document.getElementById('live-clock').innerText = `WIB ${jamStr} • M1 | M5 | M15`;
+      document.getElementById('live-clock').innerText = `WIB ${now.toLocaleTimeString('id-ID', { hour12: false })} • M1 | M5 | M15`;
     }
     setInterval(updateJam, 1000);
     updateJam();
 
-    function bunyikanBeep(frekuensi = 880, durasi = 300) {
+    function bunyikanBeep(frekuensi = 880, durasi = 350) {
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const oscillator = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
         oscillator.type = 'sine';
         oscillator.frequency.setValueAtTime(frekuensi, audioCtx.currentTime);
-        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
         oscillator.connect(gainNode);
         gainNode.connect(audioCtx.destination);
         oscillator.start();
         setTimeout(() => oscillator.stop(), durasi);
-      } catch (e) {
-        console.log("Klik tombol SW sekali agar izin suara aktif.");
-      }
+      } catch (e) {}
     }
 
     function tesNotifikasi() {
@@ -264,8 +132,7 @@
       const btnSell = document.getElementById('btn-sell');
       btnBuy.classList.add('btn-buy-aktif');
       btnSell.classList.add('btn-sell-aktif');
-      bunyikanBeep(950, 250);
-
+      bunyikanBeep(950, 300);
       setTimeout(() => {
         btnBuy.classList.remove('btn-buy-aktif');
         btnSell.classList.remove('btn-sell-aktif');
@@ -276,11 +143,11 @@
       const k = 2 / (periode + 1);
       let emaArray = [dataClose[0]];
       for (let i = 1; i < dataClose.length; i++) {
-        const emaBaru = (dataClose[i] * k) + (emaArray[i - 1] * (1 - k));
-        emaArray.push(emaBaru);
+        emaArray.push((dataClose[i] * k) + (emaArray[i - 1] * (1 - k)));
       }
       return emaArray;
     }
+
     let siklusTerakhirDiproses = null;
     let timerKedip = null;
 
@@ -289,12 +156,10 @@
       const btnSell = document.getElementById('btn-sell');
       const statusText = document.getElementById('status-m5');
 
-      // Hentikan timer lama jika masih ada
       if (timerKedip) clearTimeout(timerKedip);
       btnBuy.classList.remove('btn-buy-aktif');
       btnSell.classList.remove('btn-sell-aktif');
 
-      // Nyalakan kedip & bunyikan beep HANYA SEKALI (400 milidetik)
       if (jenis === 'BUY') {
         btnBuy.classList.add('btn-buy-aktif');
         bunyikanBeep(1100, 400);
@@ -305,7 +170,6 @@
 
       statusText.innerText = pesanStatus;
 
-      // Matikan kedip otomatis setelah 1 menit (60.000 milidetik) tanpa bunyi lagi
       timerKedip = setTimeout(() => {
         btnBuy.classList.remove('btn-buy-aktif');
         btnSell.classList.remove('btn-sell-aktif');
@@ -313,22 +177,20 @@
         statusText.innerText = "Scanner M5: Sinyal selesai (1 menit). Mode standby...";
       }, 60000);
     }
-
     function evaluasiPolaM5(candles, emaArray) {
       const statusText = document.getElementById('status-m5');
       const emaText = document.getElementById('ema-info');
 
       const len = candles.length;
-      const c1 = candles[len - 3]; // Candle menit 00
-      const c2 = candles[len - 2]; // Candle menit 05
-      const c3 = candles[len - 1]; // Candle menit 10 (selesai di 15)
+      const c1 = candles[len - 3];
+      const c2 = candles[len - 2];
+      const c3 = candles[len - 1];
 
       const emaSekarang = emaArray[len - 1];
       const emaSebelumnya = emaArray[len - 2];
 
       emaText.innerText = `EMA 20 M5: ${emaSekarang.toFixed(2)}`;
 
-      // Validasi waktu: Pastikan c1 dimulai tepat pada menit 00, 15, 30, atau 45
       const waktuC1 = new Date(c1.openTime);
       const menitC1 = waktuC1.getMinutes();
 
@@ -339,7 +201,6 @@
         return;
       }
 
-      // Kunci siklus: Pastikan sinyal di siklus 15 menit ini hanya diproses & berbunyi 1 kali
       if (siklusTerakhirDiproses === c1.openTime) return;
       siklusTerakhirDiproses = c1.openTime;
 
@@ -367,12 +228,11 @@
       }
     }
 
-    // Ambil data M5 PAXGUSDT (Emas Spot 1:1 XAU/USD) - 100% Gratis Tanpa Daftar/API Key
     async function ambilDataM5Gratis() {
       const statusText = document.getElementById('status-m5');
       try {
-        const url = "https://binance.com";
-        const response = await fetch(url);
+        const apiUrl = ["https://api.", "binance", ".com/api/v3/klines?symbol=PAXGUSDT&interval=5m&limit=60"].join("");
+        const response = await fetch(apiUrl);
         const rawData = await response.json();
 
         const semuaCandle = rawData.map(item => ({
@@ -383,10 +243,8 @@
           close: parseFloat(item[4])
         }));
 
-        // Buang candle terakhir yang masih berjalan (belum close)
         const candleClosed = semuaCandle.slice(0, semuaCandle.length - 1);
-        const daftarClose = candleClosed.map(c => c.close);
-        const ema20List = hitungEMA(daftarClose, 20);
+        const ema20List = hitungEMA(candleClosed.map(c => c.close), 20);
 
         evaluasiPolaM5(candleClosed, ema20List);
       } catch (err) {
