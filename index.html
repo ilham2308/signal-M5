@@ -90,7 +90,7 @@
           <button id="btn-sell-m30" class="btn">SELL</button>
         </div>
       </div>
-      <div class="tf-status"><span id="status-m30">Standby (Siap diisi)</span><span id="ema-m30">EMA: -</span></div>
+      <div class="tf-status"><span id="status-m30">Scanner M30...</span><span id="ema-m30">EMA: -</span></div>
       <div id="tv_chart_m30" class="tv-container"></div>
     </div>
 
@@ -103,7 +103,7 @@
           <button id="btn-sell-h1" class="btn">SELL</button>
         </div>
       </div>
-      <div class="tf-status"><span id="status-h1">Standby (Siap diisi)</span><span id="ema-h1">EMA: -</span></div>
+      <div class="tf-status"><span id="status-h1">Scanner H1...</span><span id="ema-h1">EMA: -</span></div>
       <div id="tv_chart_h1" class="tv-container"></div>
     </div>
 
@@ -116,7 +116,7 @@
           <button id="btn-sell-h4" class="btn">SELL</button>
         </div>
       </div>
-      <div class="tf-status"><span id="status-h4">Standby (Siap diisi)</span><span id="ema-h4">EMA: -</span></div>
+      <div class="tf-status"><span id="status-h4">Scanner H4...</span><span id="ema-h4">EMA: -</span></div>
       <div id="tv_chart_h4" class="tv-container"></div>
     </div>
   </div>
@@ -291,43 +291,35 @@
         statusText.innerText = `Siklus ${jamMulai} selesai, C3 belum break C1/EMA.`;
       }
     }
-
-    // 3. ATURAN M15: Warna Bebas, Break Ekor Candle Sebelumnya
-    function evaluasiPolaM15(candles, emaArray) {
-      const statusText = document.getElementById('status-m15');
+    // 3. ATURAN M15, M30, H1, H4: Warna Bebas, Break Ekor Candle Sebelumnya
+    function evaluasiBreakEkorSebelumnya(tf, candles, emaArray) {
+      const statusText = document.getElementById(`status-${tf}`);
       const len = candles.length;
-      const cPrev = candles[len - 2], cCurr = candles[len - 1];
+      const cPrev = candles[len - 2];
+      const cCurr = candles[len - 1];
       const emaSekarang = emaArray[len - 1];
 
-      document.getElementById('ema-m15').innerText = `EMA: ${emaSekarang.toFixed(2)}`;
+      document.getElementById(`ema-${tf}`).innerText = `EMA: ${emaSekarang.toFixed(2)}`;
 
-      if (stateTF.m15.siklus === cCurr.openTime) return;
-      stateTF.m15.siklus = cCurr.openTime;
+      if (stateTF[tf].siklus === cCurr.openTime) return;
+      stateTF[tf].siklus = cCurr.openTime;
 
       const jamCandle = new Date(cCurr.openTime).toTimeString().slice(0, 5);
+      const labelTF = tf.toUpperCase();
+
       if (cCurr.close > cPrev.high) {
-        nyalakanSinyalTF('m15', 'BUY', `BUY M15! Candle ${jamCandle} break ekor atas`);
+        nyalakanSinyalTF(tf, 'BUY', `BUY ${labelTF}! Candle ${jamCandle} break ekor atas`);
       } else if (cCurr.close < cPrev.low) {
-        nyalakanSinyalTF('m15', 'SELL', `SELL M15! Candle ${jamCandle} break ekor bawah`);
+        nyalakanSinyalTF(tf, 'SELL', `SELL ${labelTF}! Candle ${jamCandle} break ekor bawah`);
       } else {
         statusText.innerText = `Candle ${jamCandle} selesai, belum break ekor.`;
       }
     }
-    // 4. WADAH ATURAN M30, H1, H4 (Siap diisi aturan khusus Anda)
-    function evaluasiPolaM30(candles, emaArray) {
-      document.getElementById('ema-m30').innerText = `EMA: ${emaArray[emaArray.length - 1].toFixed(2)}`;
-      // Aturan M30 dipasang di sini
-    }
 
-    function evaluasiPolaH1(candles, emaArray) {
-      document.getElementById('ema-h1').innerText = `EMA: ${emaArray[emaArray.length - 1].toFixed(2)}`;
-      // Aturan H1 dipasang di sini
-    }
-
-    function evaluasiPolaH4(candles, emaArray) {
-      document.getElementById('ema-h4').innerText = `EMA: ${emaArray[emaArray.length - 1].toFixed(2)}`;
-      // Aturan H4 dipasang di sini
-    }
+    function evaluasiPolaM15(candles, emaArray) { evaluasiBreakEkorSebelumnya('m15', candles, emaArray); }
+    function evaluasiPolaM30(candles, emaArray) { evaluasiBreakEkorSebelumnya('m30', candles, emaArray); }
+    function evaluasiPolaH1(candles, emaArray) { evaluasiBreakEkorSebelumnya('h1', candles, emaArray); }
+    function evaluasiPolaH4(candles, emaArray) { evaluasiBreakEkorSebelumnya('h4', candles, emaArray); }
 
     // Pengambil Data 6-Timeframe Gratis (1m, 5m, 15m, 30m, 1h, 4h)
     async function ambilDataTF(intervalStr, callbackEvaluasi) {
